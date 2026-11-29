@@ -1,17 +1,16 @@
-# Planet_Helper - Bitki Bakım ve Hastalık Tespit Uygulaması
+# LeafGuard — AI-Powered Plant Care & Disease Detection Platform
 
+LeafGuard is a smart plant care application designed to automate watering schedules and frost/heat alerts using open plant and weather APIs. It also detects leaf diseases from user-uploaded photos via a machine learning module, supported by expert review and a community seedling-swap system.
 
-Evdeki bitkilerin sulama takibini yapmak, yaprak fotoğrafları üzerinden erken hastalık tespiti sağlamak amacıyla geliştirilen yazılım analiz ve geliştirme projesidir.
+## Core Features
+- **Authentication & Role Management:** User and agricultural expert registration and login.
+- **Plant Inventory & Automated Schedules:** Track personal plants with species-specific watering frequencies powered by Open Plant APIs.
+- **Weather-Based Alerts:** Automated frost and heat warnings based on user location via OpenWeatherMap API.
+- **ML Disease Detection & Expert Review:** Leaf photo analysis for early disease detection, treatment recommendations, and expert verification.
+- **Community Seedling Swap:** Peer-to-peer seedling exchange module (strictly non-commercial; no monetary transactions).
 
-## Temel Özellikler
-- Kullanıcı kayıt ve kimlik doğrulama sistemi
-- Bitki envanteri yönetimi (tür, fotoğraf, sulama periyodu)
-- Kural tabanlı (geliştirilebilir) yaprak hastalık analiz modülü
-- Otomatik sulama takvimi ve hava durumu bazlı bakım uyarıları
-
-
-## Proje Mimarisi
-- `/docs`: Yazılım Analizi dokümanları (Gereksinim analizi, Use-Case, ERD, mimari kararlar)
-- `/frontend`: Kullanıcı arayüzü katmanı (Teknoloji seçimi aşamasında)
-- `/backend`: Sunucu, iş mantığı ve veritabanı katmanı (Teknoloji seçimi aşamasında)
-- `docker-compose.yml`: Çoklu servis orkestrasyon yapılandırması
+## Repository Structure
+- `/docs`: Software analysis and system architecture documentation (`architecture.md`, UML diagrams, ERD)
+- `/frontend`: Client-side web interface (React + Vite + Tailwind CSS)
+- `/backend`: REST API, business logic, SQLite database, and ML inference module (Python + FastAPI)
+- `docker-compose.yml`: Multi-container orchestration setup
