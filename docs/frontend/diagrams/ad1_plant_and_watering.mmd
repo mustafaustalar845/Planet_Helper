@@ -1,0 +1,28 @@
+%% UML Activity Diagram 1 - Add a plant and log watering (FR-02, FR-03, FR-04)
+flowchart TD
+  S(( )):::start --> A[Owner opens My plants and chooses Add plant]
+  A --> B[Enter name and indoor/outdoor]
+  B --> C{Species known?}
+  C -- No --> D[Select Unknown]
+  D --> F[Enter interval manually - source = manual]
+  C -- Yes --> E{Approved mapping has an interval?}
+  E -- No --> F
+  E -- Yes --> G{Interval already typed by owner?}
+  G -- Yes --> H[Keep manual value and show suggestion as a hint]
+  G -- No --> I[Prefill suggested interval - source = suggested]
+  H --> J
+  I --> J
+  F --> J{Interval is a positive whole number of days?}
+  J -- No --> K[Show error in text] --> F
+  J -- Yes --> L[Save plant - owner only]
+  L --> M[Due date = latest watering or creation date + interval, Europe/Istanbul]
+  M --> N{Due today or overdue?}
+  N -- No --> X((( ))):::stop
+  N -- Yes --> O[Shown in Due today and overdue]
+  O --> P[Owner presses Watered - client creates idempotency key]
+  P --> Q{Response received?}
+  Q -- No --> R[Show Try again - same key is reused] --> P
+  Q -- Yes --> T[Server records one event per key and updates last watered]
+  T --> M
+  classDef start fill:#111,stroke:#111,color:#111;
+  classDef stop fill:#111,stroke:#111,stroke-width:4px,color:#111;

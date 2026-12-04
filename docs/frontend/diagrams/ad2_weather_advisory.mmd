@@ -1,0 +1,28 @@
+%% UML Activity Diagram 2 - Frost / heat advisory (FR-05, FR-06, NFR-03)
+flowchart TD
+  S(( )):::start --> A[Dashboard load or Refresh]
+  A --> B{City selected?}
+  B -- No --> B1[Show 'No city selected' - care features still work] --> X((( ))):::stop
+  B -- Yes --> C{Active outdoor plant exists?}
+  C -- No --> C1[Show 'No outdoor plants' - no check] --> X
+  C -- Yes --> D[Backend asks provider for city forecast, timeout 3 s]
+  D --> E{Provider answered in time?}
+  E -- Yes --> F[Store forecast with fetch time]
+  E -- No --> G{Cached forecast fetched at most 3 h ago?}
+  G -- No --> U[Show 'Forecast unavailable' with reason - no card] --> X
+  G -- Yes --> H[Use cached forecast and label its age]
+  F --> I{Samples cover the next 24 h?}
+  H --> I
+  I -- No --> U
+  I -- Yes --> J{Any sample at or below 0 °C?}
+  J -- Yes --> K[One frost card: time, lowest temperature, source, advice]
+  J -- No --> L
+  K --> L{Any sample at or above 35 °C?}
+  L -- Yes --> M[One heat card: time, highest temperature, source, advice]
+  L -- No --> N{Any card created?}
+  M --> O[Show cards with OpenWeather attribution]
+  N -- No --> N1[Show 'No risk in the next 24 hours'] --> X
+  N -- Yes --> O
+  O --> X
+  classDef start fill:#111,stroke:#111,color:#111;
+  classDef stop fill:#111,stroke:#111,stroke-width:4px,color:#111;

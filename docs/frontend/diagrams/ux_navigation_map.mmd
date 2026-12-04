@@ -1,0 +1,18 @@
+%% UX navigation map (screen flow)
+flowchart LR
+  L[Sign in] <--> R[Register + KVKK]
+  L --> FP[Forgot password] --> RP[Reset password]
+  L --> D[Home: due list + weather]
+  D --> P[My plants] --> PF[Add / edit plant]
+  P --> PD[Plant detail: care, history, cases]
+  D --> C[Calendar] --> PD
+  D --> W[Weather alerts + city]
+  D --> NC[New scan] --> CD[Case detail]
+  CL[Cases list] --> CD
+  CD --> SH[Share with expert dialog]
+  D --> SW[Seedling swap - preview]
+  SW --> NL[New listing]
+  SW --> LD[Listing detail] --> CH[Messages]
+  D --> ST[Settings: language, theme, city, account]
+  L -. expert account .-> EQ[Expert queue] --> EC[Expert case]
+  EQ --> ST
