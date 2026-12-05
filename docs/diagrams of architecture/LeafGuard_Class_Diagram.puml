@@ -103,6 +103,7 @@ class SpeciesMetadata {
   - sunlightRequirement : str
   - isScreeningSupported : bool
   - cachedAt : datetime
+  - expiresAt : datetime
   + isCacheExpired() : bool
 }
 
@@ -164,18 +165,17 @@ class ExpertReview {
 class WeatherAlert {
   - alertId : int
   - userId : int
+  - cacheId : int
   - city : str
   - alertType : AlertType
   - forecastTempC : float
   - thresholdC : float
   - forecastTime : datetime
   - sourceName : str
-  - cachedAt : datetime
   - message : str
   - isRead : bool
   - triggeredAt : datetime
   + evaluateThreshold(tempC: float) : AlertType
-  + isCacheValid() : bool
   + markAsRead() : void
 }
 
@@ -233,6 +233,7 @@ interface IPlantMetadataProvider <<Adapter>> {
 class OpenPlantAPIAdapter {
   - baseUrl : str
   - apiKey : str
+  - cooldownUntil : datetime
   + searchSpecies(query: str) : List<SpeciesMetadata>
   + getSpeciesDetails(externalId: str) : SpeciesMetadata
 }
@@ -245,6 +246,7 @@ class OpenWeatherMapAdapter {
   - baseUrl : str
   - apiKey : str
   - timeoutSec : int
+  - cooldownUntil : datetime
   + fetch24hForecast(lat: float, lon: float) : List<ForecastSample>
 }
 
@@ -267,6 +269,7 @@ class DiseaseInferenceService <<Service>> {
 
 class WeatherAlertService <<Service>> {
   - weatherProvider : IWeatherProvider
+  + getOrRefreshCityForecast(city: str) : ForecastCache
   + checkOwnerAdvisories(userId: int) : List<WeatherAlert>
 }
 

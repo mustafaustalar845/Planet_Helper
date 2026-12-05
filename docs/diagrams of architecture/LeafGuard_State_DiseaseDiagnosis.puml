@@ -1,0 +1,53 @@
+@startuml LeafGuard_State_DiseaseDiagnosis
+title LeafGuard — State Machine Diagram: Photo Case & Screening Lifecycle (Section 5.7.3)
+hide empty description
+skinparam shadowing false
+
+[*] --> ValidatingIntake : submitPhoto(image, submissionKey)
+
+ValidatingIntake --> [*] : [D1: fileInvalid] / rejectNoCase()
+ValidatingIntake --> PrivateCaseCreated : [fileValid] / stripExifAndStorePrivately()
+
+PrivateCaseCreated --> Screening : startScreeningGate()
+Screening : entry / checkQualityAndSpecies()
+Screening : do / evaluateModelAndThreshold()
+
+state quality_gate <<choice>>
+Screening --> quality_gate : gateEvaluated()
+
+quality_gate --> RetakeRequired : [D2: imageUnusable]
+quality_gate --> EligiblePrivateCase : [imageUsable]
+
+RetakeRequired : entry / promptRetake()
+RetakeRequired --> Deleted : deleteCase()
+
+state "EligiblePrivateCase (Private by Default)" as EligiblePrivateCase {
+  state outcome_gate <<choice>>
+  [*] --> outcome_gate
+  outcome_gate --> UnsupportedSpecies : [D3: speciesUnsupported]
+  outcome_gate --> ScreeningUnavailable : [D4: modelNotReady]
+  outcome_gate --> Inconclusive : [D5: resultInadequate]
+  outcome_gate --> ProvisionalResult : [D6: resultAdequate]
+}
+
+EligiblePrivateCase --> ExpertReviewProcess : requestExpertReview() [expertEnabled]
+EligiblePrivateCase --> Deleted : deleteCase()
+
+state "ExpertReviewProcess (Explicitly Shared)" as ExpertReviewProcess {
+  [*] --> QueuedForExpert
+  QueuedForExpert : entry / addToAuthorizedQueue()
+  QueuedForExpert --> UnderReview : expertOpensCase()
+  UnderReview --> ExpertResponded : submitObservation()
+  UnderReview --> ClarificationRequested : requestClearerImage()
+  ExpertResponded --> [*]
+  ClarificationRequested --> [*]
+}
+
+ExpertReviewProcess --> Deleted : deleteCase() / withdrawRequest()
+ExpertReviewProcess --> Completed : ownerReviewsFeedback()
+
+Deleted : entry / revokeAccessAndSchedulePurge()
+Deleted --> [*]
+Completed --> [*]
+
+@enduml

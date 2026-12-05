@@ -29,6 +29,7 @@ entity "species_metadata" as species {
   sunlight_requirement : TEXT
   * is_screening_supported : BOOLEAN
   * cached_at : DATETIME
+  * expires_at : DATETIME
 }
 
 entity "plants" as plants {
@@ -85,13 +86,15 @@ entity "expert_reviews" as reviews {
 entity "weather_forecast_cache" as wcache {
   * cache_id : INTEGER <<PK>>
   --
-  * user_id : INTEGER <<FK>>
-  * city : TEXT
+  * city : TEXT <<UNIQUE>>
+  * location_lat : REAL
+  * location_lon : REAL
   * forecast_time : DATETIME
   * min_temp_c : REAL
   * max_temp_c : REAL
   * source_name : TEXT
   * cached_at : DATETIME
+  * expires_at : DATETIME
 }
 
 entity "weather_alerts" as alerts {
@@ -138,9 +141,8 @@ plants ||--o{ wlogs : "logs"
 plants ||--o{ diagnoses : "tracks cases"
 diagnoses ||--o| reviews : "reviewed via"
 users ||--o{ reviews : "authors"
-users ||--o{ wcache : "caches forecast"
 users ||--o{ alerts : "receives"
-wcache |o--o{ alerts : "supports"
+wcache |o--o{ alerts : "serves"
 users ||--o{ listings : "publishes"
 listings ||--o{ offers : "receives"
 users ||--o{ offers : "proposes"

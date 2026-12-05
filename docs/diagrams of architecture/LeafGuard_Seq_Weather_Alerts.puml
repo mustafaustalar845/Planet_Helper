@@ -1,0 +1,81 @@
+@startuml LeafGuard_Seq_Weather_Alerts
+mainframe sd LeafGuard_Weather_Advisories_Cache_First
+hide footbox
+skinparam shadowing false
+skinparam responseMessageBelowArrow true
+
+actor ":PlantOwner" as Owner
+participant ":WebFrontend" as UI
+participant ":WeatherAlertService" as Service
+participant ":SQLiteRepository" as DB
+participant ":OpenWeatherMapAdapter" as Adapter
+participant ":OpenWeatherMapAPI" as OWM
+
+Owner -> UI : openOrRefreshDashboard()
+activate UI
+
+UI -> Service : GET /api/v1/advisories (Bearer JWT)
+activate Service
+
+Service -> DB : getOwnerCityCoordsAndOutdoorFlag(user_id)
+activate DB
+DB --> Service : city, lat, lon, hasOutdoorPlants
+deactivate DB
+
+alt [no city selected OR no active outdoor plant]
+    Service --> UI : 200 OK (status = INACTIVE)
+    UI --> Owner : showAdvisorySetupGuidance()
+else [city selected AND active outdoor plant exists]
+    Service -> DB : findSharedCityCache(city)
+    activate DB
+    DB --> Service : city_cache (or null)
+    deactivate DB
+
+    alt [valid cache hit (now < expires_at)]
+        Service -> Service : evaluateCached24hThresholds(<= 0.0 C FROST, >= 35.0 C HEAT)
+        Service -> DB : saveOrGetAlerts(user_id, weather_alerts[])
+        activate DB
+        DB --> Service : alerts[]
+        deactivate DB
+        Service --> UI : 200 OK (advisories, source = "Cache (OpenWeatherMap)")
+        UI --> Owner : displayAdvisoryCards()
+    else [cache miss OR TTL expired]
+        Service -> Adapter : fetch24hForecast(lat, lon) [3s timeout + cooldown]
+        activate Adapter
+        Adapter -> OWM : GET /data/2.5/forecast?lat={lat}&lon={lon}&units=metric
+        activate OWM
+        OWM --> Adapter : responseOrError
+        deactivate OWM
+        Adapter --> Service : forecastResult (or null)
+        deactivate Adapter
+
+        alt [200 OK — fresh forecast received]
+            Service -> DB : upsertCityForecastCache(city, samples, expires_at)
+            activate DB
+            DB --> Service : cache_id
+            deactivate DB
+
+            Service -> Service : evaluate24hThresholds(<= 0.0 C FROST, >= 35.0 C HEAT)
+            Service -> DB : saveAlerts(user_id, cache_id, weather_alerts[])
+            activate DB
+            DB --> Service : alerts[]
+            deactivate DB
+
+            Service --> UI : 200 OK (advisories, forecast_time, source = "OpenWeatherMap")
+            UI --> Owner : displayAdvisoryCards()
+        else [provider error OR cooldown active]
+            alt [stale city cache exists]
+                Service -> Service : evaluateStale24hSamples()
+                Service --> UI : 200 OK (advisories, cached_at, stale = true)
+                UI --> Owner : displayStaleAdvisoryWithNotice()
+            else [no cache exists]
+                Service --> UI : 200 OK (status = UNAVAILABLE)
+                UI --> Owner : displayUnavailableNotice()
+            end
+        end
+    end
+end
+deactivate Service
+deactivate UI
+
+@enduml
