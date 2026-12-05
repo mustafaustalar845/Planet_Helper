@@ -48,6 +48,21 @@ The plant-data provider is selected from the options in the architecture notes. 
 
 See [the project README](../README.md), [architecture notes](architecture.md), and [analysis diagrams](diagrams/leafguard-analysis.drawio).
 
+## Photo screening decision rules
+
+Read the rules from the top. A dash means that later checks do not affect that outcome. If the team has not yet set the plant types the model supports, use the unavailable result (D4).
+
+| Rule | File valid | Image clear | Plant supported | Model ready | Result reliable | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| D1 | No | — | — | — | — | Reject the upload. |
+| D2 | Yes | No | — | — | — | Ask for a clearer photo. |
+| D3 | Yes | Yes | No | — | — | Plant not supported. |
+| D4 | Yes | Yes | Yes | No | — | Screening unavailable. |
+| D5 | Yes | Yes | Yes | Yes | No | Show an inconclusive result. |
+| D6 | Yes | Yes | Yes | Yes | Yes | Show a possible issue and next step. |
+
+The dashes combine cases with the same outcome. The six rules cover 16, 8, 4, 2, 1 and 1 of the 32 possible combinations.
+
 ## Use case descriptions and user stories
 
 ### UC-01 Sign in
