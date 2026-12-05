@@ -1,0 +1,120 @@
+@startuml LeafGuard_Component_Diagram
+title LeafGuard — UML Component Diagram (Section 5.7.4)
+left to right direction
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam nodesep 25
+skinparam ranksep 65
+skinparam Padding 6
+
+' Column 1: Entry Interface & Frontend
+interface "ILeafGuardUI" as IUI
+[WebFrontend]
+
+' Column 2: API Gateway
+interface "IRestAPI" as IRest
+[BackendAPI]
+
+' Column 3: Backend Service Connectors
+interface "IAuth" as IAuth
+interface "ISeedlingSwap" as ISwap
+interface "IExpertReview" as IExpert
+interface "IPhotoCase" as ICase
+interface "IPlantCare" as IPlant
+interface "IWeatherAdvisory" as IWeather
+
+' Column 4: Backend Domain Services (pure-DB services on top, adapter/ML services below)
+[AuthService]
+[SeedlingSwapService]
+[ExpertReviewService]
+[PhotoCaseService]
+[PlantCareService]
+[WeatherAlertService]
+
+' Column 5: Persistence, ML & Adapter Connectors
+interface "IDataRepository" as IRepo
+interface "IDiseaseScreening" as IML
+interface "IPlantMetadataProvider" as IPlantExt
+interface "IWeatherProvider" as IWeatherExt
+
+' Column 6: Persistence, ML Inference & External Adapters
+[SQLiteRepository]
+[DiseaseDetection]
+[OpenPlantAPIAdapter]
+[OpenWeatherMapAdapter]
+
+' Column 7: External Cloud APIs
+[Open Plant API]
+[OpenWeatherMap API]
+
+' --- Lock vertical column ordering to minimize crossings ---
+IAuth -[hidden]down- ISwap
+ISwap -[hidden]down- IExpert
+IExpert -[hidden]down- ICase
+ICase -[hidden]down- IPlant
+IPlant -[hidden]down- IWeather
+
+[AuthService] -[hidden]down- [SeedlingSwapService]
+[SeedlingSwapService] -[hidden]down- [ExpertReviewService]
+[ExpertReviewService] -[hidden]down- [PhotoCaseService]
+[PhotoCaseService] -[hidden]down- [PlantCareService]
+[PlantCareService] -[hidden]down- [WeatherAlertService]
+
+IRepo -[hidden]down- IML
+IML -[hidden]down- IPlantExt
+IPlantExt -[hidden]down- IWeatherExt
+
+[SQLiteRepository] -[hidden]down- [DiseaseDetection]
+[DiseaseDetection] -[hidden]down- [OpenPlantAPIAdapter]
+[OpenPlantAPIAdapter] -[hidden]down- [OpenWeatherMapAdapter]
+
+[Open Plant API] -[hidden]down- [OpenWeatherMap API]
+
+' --- Left-to-right Connections ---
+IUI - [WebFrontend]
+[WebFrontend] -( IRest
+IRest - [BackendAPI]
+
+[BackendAPI] -( IAuth
+IAuth - [AuthService]
+
+[BackendAPI] -( ISwap
+ISwap - [SeedlingSwapService]
+
+[BackendAPI] -( IExpert
+IExpert - [ExpertReviewService]
+
+[BackendAPI] -( ICase
+ICase - [PhotoCaseService]
+
+[BackendAPI] -( IPlant
+IPlant - [PlantCareService]
+
+[BackendAPI] -( IWeather
+IWeather - [WeatherAlertService]
+
+' Domain Services -> Persistence (matches DFD P1-P5 -> D1-D4)
+IRepo - [SQLiteRepository]
+[AuthService] ..> IRepo : <<use>>
+[SeedlingSwapService] ..> IRepo : <<use>>
+[ExpertReviewService] ..> IRepo : <<use>>
+[PhotoCaseService] ..> IRepo : <<use>>
+[PlantCareService] ..> IRepo : <<use>>
+[WeatherAlertService] ..> IRepo : <<use>>
+
+' Explicit owner-share handoff between adjacent services
+[PhotoCaseService] ..> IExpert : <<use>>
+
+' ML Screening & External Providers
+[PhotoCaseService] -( IML
+IML - [DiseaseDetection]
+
+[PlantCareService] -( IPlantExt
+IPlantExt - [OpenPlantAPIAdapter]
+[OpenPlantAPIAdapter] ..> [Open Plant API] : <<use>>
+
+[WeatherAlertService] -( IWeatherExt
+IWeatherExt - [OpenWeatherMapAdapter]
+[OpenWeatherMapAdapter] ..> [OpenWeatherMap API] : <<use>>
+
+@enduml

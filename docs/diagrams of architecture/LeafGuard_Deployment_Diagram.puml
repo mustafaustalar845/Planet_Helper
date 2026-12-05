@@ -1,0 +1,82 @@
+@startuml LeafGuard_Deployment_Diagram
+title LeafGuard — UML Deployment Diagram (Section 5.7.5)
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam ArrowColor #2C3E50
+
+skinparam frame {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #1E293B
+}
+skinparam artifact {
+  BackgroundColor #F1F5F9
+  BorderColor #475569
+}
+skinparam component {
+  BackgroundColor #EFF6FF
+  BorderColor #2563EB
+}
+
+frame "deployment LeafGuard Plant Care & Disease Detection System" {
+
+  node "User Device" <<device>> as user_dev {
+    node "Web Browser" <<executionEnvironment>> as web_browser {
+      artifact "react_spa_bundle\n(HTML / JS / CSS)" <<artifact>> as spa_bundle
+    }
+  }
+
+  node "Application Host Server" <<device>> as app_server {
+    node "Docker Engine" <<executionEnvironment>> as docker_engine {
+
+      artifact "docker-compose.yml" <<deployment spec>> as compose_spec
+
+      node "leafguard_backend (:8000)" <<executionEnvironment>> as backend_container {
+        node "Python 3.11 + Uvicorn Runtime" <<executionEnvironment>> as py_runtime {
+          artifact ".env\n(API Keys & JWT Secret)" <<deployment spec>> as env_spec
+          artifact "main.py" <<artifact>> as main_py
+          artifact "leafguard.db\n(SQLite Database)" <<schema>> as sqlite_db
+          component "BackendAPI\n(FastAPI REST & Services)" <<component>> as backend_api
+          artifact "ml_model.pkl" <<artifact>> as ml_model
+          component "DiseaseDetection\n(ML Inference)" <<component>> as disease_comp
+
+          env_spec ..> main_py : <<configure>>
+          main_py ..> sqlite_db : <<read/write>>
+          main_py ..> backend_api : <<manifest>>
+          main_py ..> ml_model : <<use>>
+          ml_model ..> disease_comp : <<manifest>>
+        }
+      }
+
+      node "leafguard_frontend (:5173)" <<executionEnvironment>> as frontend_container {
+        node "Node.js 20 + Vite Server" <<executionEnvironment>> as vite_runtime {
+          artifact "react_vite_app\n(/app)" <<artifact>> as react_app
+        }
+      }
+
+      compose_spec ..> backend_container : <<configure>>
+      compose_spec ..> frontend_container : <<configure>>
+    }
+  }
+
+  node "External Cloud Infrastructure" <<device>> as ext_cloud {
+    node "OpenWeatherMap Service" <<executionEnvironment>> as owm_env {
+      artifact "OpenWeatherMap API\n(Weather Forecast REST)" <<artifact>> as owm_api
+    }
+    node "Perenual API Service" <<executionEnvironment>> as openplant_env {
+      artifact "Open Plant API\n(Botanical Species REST)" <<artifact>> as openplant_api
+    }
+    owm_env -[hidden]down- openplant_env
+  }
+
+  user_dev "1..*" -- "1" app_server : <<protocol>> HTTPS / REST\n(:5173 SPA, :8000 API)
+  app_server -right- ext_cloud : <<protocol>> HTTPS / TLS 1.3\n(:443 REST/JSON)
+}
+
+@enduml
