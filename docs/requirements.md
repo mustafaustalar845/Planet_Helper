@@ -1,73 +1,131 @@
 # LeafGuard requirements
 
-Proposed baseline for Group 14, 2 December 2026. Repository snapshot reviewed: `3e13c8f9d747fc93cfaa43cebfc13acecf88e772`. Field findings, team approval and feature verification are pending.
+This document is based on the team’s README and architecture notes. The supplied starter version is `3e13c8f`. These requirements describe what the app should do. Before the demo, the team checks which features work.
 
-## Build order
+## Product scope
 
-1. Add owner sign-in and access checks. Persist inventory and the watering log (FR-01–04). Seed two owner fixtures for access checks.
-
-2. Implement optional city preferences and the weather adapter (FR-05–06). Show the source and timestamp for the forecast, or show the unavailable state. Identify offline fixtures in tests and demos.
-
-3. Implement private photo intake, history, deletion and access revocation (FR-07/09). Verify metadata stripping and purge. A valid case shows Screening unavailable when the model is off and the image and species pass earlier checks.
-
-4. Enable FR-08 after the model evidence in NFR-07 is reviewed. Enable FR-10/11 when an authorized expert and the queue are ready. FR-12 remains a later release candidate.
-
-Species metadata enrichment in FR-03 is conditional on an approved provider and mapping. Manual care works with an unknown species, missing data or no API key.
+- **Accounts and roles.** Plant owners and plant-care experts have different account permissions.
+- **Plant list and watering.** Owners keep a plant list. A plant-data API (a connection to another service) can suggest how often to water each plant type.
+- **Frost and heat alerts.** LeafGuard uses an OpenWeatherMap forecast to warn about expected frost or heat.
+- **Leaf photo and expert review.** A private photo record can show a possible problem and care advice. The owner can ask an expert to review it.
+- **Seedling exchange.** Owners offer or request young plants without buying or selling them.
 
 ## Functional requirements
 
-| ID | Priority | Requirement | Acceptance criterion | Basis | Use case |
-| --- | --- | --- | --- | --- | --- |
-| FR-01 | Core | Account and session. Register a plant-owner account, sign in and sign out. Grant the expert role through controlled provisioning only. | A valid owner can sign in. Duplicate registration is handled. Signed-out calls require authentication. A registration request cannot create an expert. | DOC-02/H-05 | UC-01 |
-| FR-02 | Core | Plant inventory. Let an owner add, list, edit and archive their plants. Store a name, species or Unknown, and an indoor/outdoor flag. | The created record persists after sign-in. Archiving removes it from active care without breaking its existing photo-case references. Other owners cannot see or edit it. | DOC-02/H-01 | UC-02 |
-| FR-03 | Core | Watering interval. Let the owner set a positive interval in whole days and see whether it is manual or suggested. An approved species mapping may prefill a suggestion. Preserve manual overrides. | Unknown species or a source without an interval allows manual entry. An API outage preserves it. Changing the interval recalculates the due date from the latest watering or, if none, creation date. | DOC-02/H-01/[11] | UC-02 |
-| FR-04 | Core | Care history and due list. Display today's due and overdue plants in app. Log a watering with its time and recalculate the due date from the latest valid event. | A plant last watered on local Dec. 2 with a 3-day interval is due Dec. 5. Retrying the same log request records one event. Archived plants do not appear in the list. | DOC-02/H-01 | UC-03 |
-| FR-05 | Core | Optional city preference. Allow manual selection, change and removal of a city-level location. Enable forecast checks only for a selected city and outdoor plants. | No location permission is requested. Removing the city or archiving the last outdoor plant stops alert checks for that account. The care dashboard remains usable. | DOC-02/H-02/[16] | UC-04 |
-| FR-06 | Core | In-app frost and heat advisories. On dashboard load or user refresh, check city forecast samples for the next 24 hours. Show advisory type, time and source. Handle missing and stale data explicitly. | Using provisional demo thresholds, 0 °C produces frost and 35 °C heat. Trigger one card per applicable type. Indoor-only accounts receive no cards. A stale or missing forecast is labeled unavailable and produces no fresh card. | DOC-02/H-02/[16], [17] | UC-04 |
-| FR-07 | Core | Private photo intake. On an active plant, accept a valid JPEG or PNG up to 5 MiB after displaying the upload notice. Re-encode without image metadata. Store it privately under its own case ID. | A valid image creates one case per submission key. An invalid, corrupt or oversized image creates no case. The owner can see the intake status. Files have no public URL. | DOC-02/H-03/[6] | UC-05 |
-| FR-08 | Conditional | Photo screening. When a validated model is enabled, screen supported plants and publish a possible issue with its model version and provisional status. Withhold a label if the model is unavailable, the species is unsupported, the image is unusable or confidence is insufficient. | Only a usable, supported and sufficiently reliable result displays a possible issue. Unavailable, unsupported, retake and inconclusive paths follow the decision table. No placeholder is displayed as an actual result. | DOC-02/H-03/[3], [4], [5], [6], [7], [8], [9], [10] | UC-05 |
-| FR-09 | Core | Case history and deletion. Show the owner each case status and outcome for their plant. Let them delete a case and revoke access to its photo and review workflow. | The owner can reopen an existing case with its current status. Deletion removes the case from both owner view and any expert queue, revokes the photo immediately and starts the purge defined in NFR-05. | DOC-02/H-03/[18] | UC-05 |
-| FR-10 | Conditional | Expert request. Let an owner explicitly share an eligible existing case with a provisioned expert queue. Keep a single active request for the same case. | The unshared case is absent from the queue. Repeated requests keep one active entry. Only provisioned experts can view the shared review payload. Expert access ends on deletion. | DOC-02/H-04/[18] | UC-06 |
-| FR-11 | Conditional | Expert response. Let a provisioned expert open a shared case and submit a dated response or request another photo. Distinguish the response from the automated result. | The owner sees who provided each type of result and when. A submitted response is recorded once against an active shared case. The expert cannot review a private or deleted case. | DOC-02/H-04/[9] | UC-07 |
-| FR-12 | Later | Non-commercial seedling exchange. Let owners list a seedling, browse and request an exchange, and let the listing owner close or accept a request. | A listing shows a city-level area only. One accepted request closes the listing to others. The flow provides no payment field and no public home address. | DOC-02/H-06 | UC-08 |
+| Requirement | Expected behavior |
+| --- | --- |
+| FR-01 Account access | Register and sign in. Only expert accounts can use expert features. |
+| FR-02 Plant list | Add, view, edit and archive plants. Record whether each plant is indoors or outdoors. Owners see their own records. |
+| FR-03 Watering interval | Suggest how many days to wait between watering when plant data is available. Let owners enter or change this number. |
+| FR-04 Care history | Show the next watering date. Saving a watering record updates this date and keeps the record in the care history. |
+| FR-05 Weather location | Let the owner choose, change or clear the location used for weather alerts on outdoor plants. |
+| FR-06 Frost and heat alerts | Show a frost or heat alert and its forecast time when the temperature crosses the agreed limits. Explain when no forecast is available. |
+| FR-07 Photo upload | Accept a leaf photo that the app can open and link it to the owner’s plant. Show a clear error if the file cannot be accepted. |
+| FR-08 Photo screening | If the model is ready, check the photo and show a possible problem and next step. Otherwise, explain whether a new photo is needed, the plant is unsupported, the service is unavailable or the result is uncertain. |
+| FR-09 Case history | Let owners open or delete their saved private photo cases. A deleted photo must no longer be accessible. |
+| FR-10 Request review | Add a case to the expert’s review list only when its owner asks. Keep only one open review request for each case. |
+| FR-11 Expert reply | Let an expert reply to a shared case or request a clearer photo. Show the reply separately from the model result. |
+| FR-12 Seedling exchange | Let owners list or request a seedling. The lister can accept a request or close the listing. The exchange has no payments. |
 
 ## Non-functional requirements
 
-| ID | Priority | Requirement | Verification | Related FRs |
-| --- | --- | --- | --- | --- |
-| NFR-01 | Core | Authorization. Check role and object ownership or share status server-side on all private reads and writes. | Using two owners and one expert fixture, verify all unrelated owner requests and unshared expert requests are rejected. | FR-01/02/07/09/10/11 |
-| NFR-02 | Core | Credentials and secrets. Hash passwords with a framework-supported adaptive password hasher. Store provider keys server-side. Require HTTPS for a shared deployment. | Inspect storage and the built client. Stored credentials are password hashes, provider keys are absent, and the shared deployment redirects or blocks HTTP. | FR-01/06 |
-| NFR-03 | Core | Provider isolation. A forecast request has a 3-second provider timeout and may reuse a forecast fetched at most 3 hours earlier, if its samples still cover the advisory period needed for display. Label forecast time and any gap. Keep care and case features available. | With a slow or failed provider, show the last eligible forecast or unavailable. A forecast fetched over 3 hours earlier generates no advisory. Inventory access remains available. | FR-03/04/06/07 |
-| NFR-04 | Core | Responsiveness. Local non-upload inventory and due-list endpoints should meet p95 ≤ 750 ms across 30 sequential calls on a documented Compose demo host with 100 plants for the owner. Time network providers separately. | Record host specifications, seed size and measured p95 using a warmed service. Report the measured value in 5.12. | FR-02/04 |
-| NFR-05 | Core | Photo lifecycle. Strip EXIF and other input metadata by re-encoding. Do not log images, location metadata or credentials. Revoke access on delete and remove the demo's primary photo copy within 24 hours. Do not include participant images in repo or backups for the demo. | Inspect the stored copy and logs and test immediate access denial plus purge with a simulated clock. Use owned or licensed fixture images. | FR-07/09/10/11 |
-| NFR-06 | Core | Usability and accessibility. Make the care and photo-intake flows keyboard operable and usable at a 360 px viewport. Associate fields with labels and give errors in text. | Complete sign-in, adding a plant, logging care and upload using keyboard navigation. Check a 360 px view for inaccessible controls and horizontal scrolling. | FR-01/02/04/07 |
-| NFR-07 | Conditional | Model evaluation and transparency. Before showing real predictions, pin model and data versions. Check for duplicate images across splits and document independent phone-image evaluation, supported classes, per-class results, threshold selection and coverage. Never expose an uncalibrated score as a probability. | A recorded release review includes class counts, confusion matrix, macro-F1, abstention coverage and known limits. With missing evidence, keep the demo in screening-unavailable mode. | FR-08/11 |
-| NFR-08 | Core | Persistence and recovery. Persist inventory, case metadata and the watering log across a backend restart. Use atomic writes or equivalent reconciliation for photo intake, care logs and any active expert request. | Restart containers and retry interrupted writes. Previously accepted records persist and failed submissions leave neither visible partial records nor accessible orphan photos. | FR-02/04/07/09/10 |
+| Requirement | Expected behavior |
+| --- | --- |
+| NFR-01 Access | Use two owner accounts and an expert account to check that private records and unshared photos stay private. |
+| NFR-02 Credentials | Keep API keys (service access keys) on the server. Store password hashes, not readable passwords. |
+| NFR-03 Provider outage | Confirm that plant records still open when a provider is down and the app explains which data is unavailable. |
+| NFR-04 Response feedback | Show a progress message while loading a forecast or checking a photo. Explain any failure and what the user can do next. |
+| NFR-05 Photo privacy | Remove hidden photo details, such as GPS location. Check that users cannot open a deleted case. |
+| NFR-06 Usability | Check that the main care steps work on a narrow screen and with a keyboard. Use clear labels and error messages. |
+| NFR-07 Model limits | List supported plants, check the model with separate photos, and show uncertainty when a result is unreliable. |
+| NFR-08 Saved records | After a restart, check that saved plants, watering events and case history are still available. |
 
-## Screening decision table
+## Demo walkthrough
 
-Evaluate a valid image in this order. A dash means irrelevant. Store valid submissions privately. A model outage produces the unavailable state, with no fabricated label.
+Add one plant, check its watering interval, log a watering, check the forecast and open a leaf photo case. Show an expert reply or seedling exchange if the team has integrated those flows.
 
-| Rule | File valid | Image usable | Species supported | Model ready | Result adequate | Action |
-| --- | --- | --- | --- | --- | --- | --- |
-| D1 | No | — | — | — | — | Reject. No case. |
-| D2 | Yes | No | — | — | — | Retake. Keep the private case. |
-| D3 | Yes | Yes | No | — | — | Unsupported species. |
-| D4 | Yes | Yes | Yes | No | — | Screening unavailable. |
-| D5 | Yes | Yes | Yes | Yes | No | Inconclusive. |
-| D6 | Yes | Yes | Yes | Yes | Yes | Show provisional result. |
+The plant-data provider is selected from the options in the architecture notes. Exact forecast limits, supported species and demo coverage follow the team’s implementation decisions.
 
-Show a provisional result only if the model is enabled and documented, the species and output label are supported, and the approved reliability threshold is met. A review request is a distinct action on an existing case. An unresolved Retake needs a replacement submission. A closed review stays in case history.
+See [the project README](../README.md), [architecture notes](architecture.md), and [analysis diagrams](diagrams/leafguard-analysis.drawio).
 
-## Data and state conventions
+## Use case descriptions and user stories
 
-- Care due date is the calendar date of the latest watering event plus the saved whole-day interval. Use the local date of record in the proposed classroom timezone, Europe/Istanbul. Before the first event, use the plant's creation date.
-- Use the next 24 hours of forecast samples. Demo triggers are frost at or below 0 °C and heat at or above 35 °C. These are advisory parameters to approve. City is optional. In-app advisories apply only when an active outdoor plant exists.
-- Album originals stay out of public URLs, the repo and logs. Retain the sanitized copy for active cases within the approved lifecycle. An archived plant is excluded from the due list and existing linked cases remain accessible until deleted.
-- Display screening and review separately. Example review states are Not requested, Requested, Reviewed and Another photo requested.
+### UC-01 Sign in
 
-## Evidence and decisions before release
+- **Actor and precondition** Owner or expert. The user has an account and the sign-in screen is open.
+- **Trigger** The user enters their login details.
+- **Main flow** 1. Enter login details. 2. LeafGuard checks them. 3. Open the dashboard with the correct account permissions.
+- **Alternative or error** Wrong login details show an error. The user stays signed out. New owners must register first (FR-01).
+- **Result and requirements** The user is signed in with the correct permissions. FR-01.
 
-- DOC-02 refers to the supplied repository snapshot, especially README and docs/architecture.md. H-01–H-06 are local hypotheses. The numbered sources in the requirement table refer to the analysis report’s reference list.
-- Record confirmed scope, module owners, provider plan, model classes and review staffing. Mark the remaining decisions as pending until approved.
-- Link only anonymized research summaries and test outcomes. Update the requirement basis when a survey or interview supports, contradicts or changes it.
+As an owner, I want a private space for my plants.
+
+### UC-02 Manage a plant
+
+- **Actor and precondition** Signed-in owner. The plant list is open.
+- **Trigger** The owner selects Add, Edit or Archive.
+- **Main flow** 1. Enter or update plant details. 2. Choose indoor or outdoor care. 3. Review the suggested watering interval and save.
+- **Alternative or error** Missing plant data allows a manual interval. The app asks for missing required details before saving. Archiving keeps the history but removes the plant from the watering list.
+- **Result and requirements** The owner's plant record is saved or archived. FR-02, FR-03.
+
+As an owner, I want care information for each plant I keep.
+
+### UC-03 Log watering
+
+- **Actor and precondition** Signed-in owner. An active plant and watering interval exist.
+- **Trigger** The owner selects Log watering.
+- **Main flow** 1. Open the plant. 2. Confirm the watering date. 3. Save the event. LeafGuard updates the next watering date.
+- **Alternative or error** An archived plant is excluded from the due list. An invalid date shows an error and no watering record is saved.
+- **Result and requirements** The event remains in history and the due date is updated. FR-04.
+
+As an owner, I want to know when I last watered and when it is next due.
+
+### UC-04 Check weather
+
+- **Actor and precondition** Signed-in owner. An outdoor plant exists.
+- **Trigger** The owner opens the weather panel.
+- **Main flow** 1. Set or confirm the weather location. 2. Get the forecast. 3. Compare it with the configured limits and display any alert with its forecast time.
+- **Alternative or error** Without a location, ask the owner to set one. If the weather service fails, show a message. Plant records still work.
+- **Result and requirements** The owner sees a forecast, a relevant alert or a clear message that the forecast is unavailable. FR-05, FR-06.
+
+As a balcony grower, I want a warning before frost or heat.
+
+### UC-05 Upload a leaf photo
+
+- **Actor and precondition** Signed-in owner. The owner has an active plant record.
+- **Trigger** The owner chooses Upload photo.
+- **Main flow** 1. Select a leaf photo. 2. Check that the file can be accepted. 3. Save a private case linked to the plant. 4. Check the photo with the model if available and show the case status.
+- **Alternative or error** Reject invalid files. Unclear, unsupported, unavailable and inconclusive results follow decision rules D2-D5. Do not present the result as a certain diagnosis.
+- **Result and requirements** An accepted case is available in the owner's history and can be deleted. FR-07, FR-08, FR-09.
+
+As an owner, I want a clear next step when a leaf looks unhealthy.
+
+### UC-06 Request a review
+
+- **Actor and precondition** Signed-in owner. The owner has a saved photo case that has not been deleted.
+- **Trigger** The owner selects Request expert review.
+- **Main flow** 1. Open the case. 2. Confirm sharing. 3. Create one open request and show the case in the expert’s review list.
+- **Alternative or error** If the owner clicks again, show the same open request. Reject requests for another owner's or a deleted case.
+- **Result and requirements** The shared case has a pending review request. FR-10.
+
+As an owner, I want to choose when to share a photo.
+
+### UC-07 Review a case
+
+- **Actor and precondition** Signed-in expert. An open review request exists for a shared case.
+- **Trigger** The expert selects the request.
+- **Main flow** 1. Read the image and plant context. 2. Write feedback or ask for a clearer photo. 3. Save the response with the expert identity and date.
+- **Alternative or error** Block access to unshared or deleted cases. An owner account cannot submit an expert response. Empty feedback is not saved.
+- **Result and requirements** The owner sees the dated expert response separately from the model output. FR-11.
+
+As an expert, I want the leaf image and plant context before I reply.
+
+### UC-08 Swap a seedling
+
+- **Actor and precondition** Signed-in owners. One owner has a young plant to offer.
+- **Trigger** One owner posts a young plant or another owner requests it.
+- **Main flow** 1. Publish the seedling details. 2. Another owner submits a request. 3. The owner who posted it accepts a request or closes the listing.
+- **Alternative or error** Closed listings do not accept new requests. Only the owner who posted a listing may accept requests or close it. Ask for missing details before posting.
+- **Result and requirements** The listing and request status are saved without taking payment. FR-12.
+
+As an owner, I want to exchange spare seedlings locally without payment.
