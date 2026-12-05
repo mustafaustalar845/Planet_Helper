@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import tr from '../src/i18n/tr.js';
 import en from '../src/i18n/en.js';
 
@@ -24,7 +25,8 @@ test('every static key used in src exists', () => {
     const p = path.join(d, e.name);
     if (e.isDirectory()) { if (e.name !== 'i18n') walk(p); } else if (/\.jsx?$/.test(e.name)) files.push(p);
   });
-  walk(new URL('../src', import.meta.url).pathname);
+  // fileURLToPath works on Windows too (URL.pathname gives "/C:/..." there)
+  walk(fileURLToPath(new URL('../src', import.meta.url)));
   const missing = new Set();
   for (const f of files) {
     for (const m of fs.readFileSync(f, 'utf8').matchAll(re)) {
@@ -49,10 +51,10 @@ test('dynamic key families are complete', () => {
     'demo.weatherModes': ['normal', 'frost', 'heat', 'both', 'slow', 'error'],
     'swap.kind': ['seedling', 'seed', 'cutting'], 'swap.listingStatus': ['open', 'closed'],
     'swap.requestStatus': ['pending', 'accepted', 'declined', 'withdrawn'],
-    'swap.reasons': ['spam', 'commercial', 'personal', 'abuse', 'other'], roles: ['owner', 'expert'],
+    roles: ['owner', 'expert'],
     errors: ['network', 'session_expired', 'forbidden', 'not_found', 'validation', 'invalid_credentials', 'too_many_attempts',
-      'registration_failed', 'reset_invalid', 'storage_full', 'plant_archived', 'plant_not_active', 'invalid_file', 'not_eligible',
-      'expert_unavailable', 'not_shared', 'review_closed', 'feature_off', 'listing_closed', 'blocked', 'conversation_closed',
+      'registration_failed', 'storage_full', 'plant_archived', 'plant_not_active', 'invalid_file', 'not_eligible',
+      'expert_unavailable', 'not_shared', 'review_closed', 'feature_off', 'listing_closed',
       'provider_timeout', 'provider_error', 'bad_request', 'conflict', 'server_error', 'unknown'],
   };
   const missing = [];

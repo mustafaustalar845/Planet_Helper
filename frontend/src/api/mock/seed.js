@@ -162,16 +162,11 @@ export async function buildSeed() {
   const requests = [
     { id: 'r_1', listingId: 'l_aloe', requesterId: 'u_mert', status: 'pending', createdAt: now - 20 * H },
   ];
-  const messages = [
-    { id: shortId('m'), requestId: 'r_1', senderId: 'u_mert', text: 'Merhaba, bir yavruyu alabilir miyim? Karşılığında lavanta fidesi verebilirim.', at: now - 20 * H },
-    { id: shortId('m'), requestId: 'r_1', senderId: 'u_ayse', text: 'Olur, hafta sonu Kadıköy iskelesinde buluşabiliriz.', at: now - 18 * H },
-  ];
-
   return {
     version: 2,
-    users, sessions: {}, loginAttempts: {}, resetTokens: {},
+    users, sessions: {}, loginAttempts: {},
     plants, careEvents, cases, purgeQueue: [],
-    listings, requests, messages, reports: [], blocks: [],
+    listings, requests,
     weatherCache: {}, idem: {},
   };
 }

@@ -7,50 +7,12 @@ import { useAsync } from '../../lib/useAsync';
 import { useDemo } from '../../lib/useDemo';
 import { cityById } from '../../lib/cities';
 import { formatDateTime } from '../../lib/dates';
-import { swapTextProblem } from '../../lib/validators';
 import { errMsg } from '../../lib/errorText';
 import { Link } from '../../router';
-import { Badge, Button, Card, EmptyState, ErrorState, Field, Notice, PrivatePhoto, Skeleton, inputCls } from '../../components/ui';
+import { Badge, Button, Card, EmptyState, ErrorState, Notice, PrivatePhoto, Skeleton } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { NotFound } from '../../components/StatusPages';
-import { KindBadge, PreviewBadge, ReportBlock, RequestBadge, SafetyNotice } from './swapUi';
-
-function RequestForm({ listing, onSent }) {
-  const { t } = useI18n();
-  const notify = useToast();
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
-
-  const send = async (e) => {
-    e.preventDefault();
-    const prob = swapTextProblem(message);
-    if (prob) {
-      setError(t(prob));
-      return;
-    }
-    setError(null);
-    setBusy(true);
-    try {
-      await api.requestSwap(listing.id, { message });
-      notify(t('swap.requestSent'));
-      onSent();
-    } catch (err) {
-      setError(err.fields?.message ? t(err.fields.message) : errMsg(t, err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <form onSubmit={send} noValidate className="space-y-3">
-      <Field label={t('swap.requestMessage')} optional error={error} hint={t('swap.requestHint')}>
-        <textarea rows={3} maxLength={500} className={inputCls} value={message} onChange={(e) => setMessage(e.target.value)} />
-      </Field>
-      <Button type="submit" icon="send" loading={busy}>{t('swap.sendRequest')}</Button>
-    </form>
-  );
-}
+import { KindBadge, PreviewBadge, RequestBadge, SafetyNotice } from './swapUi';
 
 export default function ListingDetail({ id }) {
   const { t, lang } = useI18n();
@@ -90,8 +52,10 @@ export default function ListingDetail({ id }) {
     const ok = await confirm({ title: t('swap.withdrawTitle'), body: t('swap.withdrawBody'), confirmLabel: t('swap.withdraw'), danger: true });
     if (ok) act(r.id, () => api.withdrawRequest(r.id), t('swap.withdrawn'));
   };
+  const request = () => act('request', () => api.requestSwap(l.id), t('swap.requestSent'));
 
-  const myRequest = !l.isOwner ? l.requests.find((r) => r.status === 'pending' || r.status === 'accepted') || l.requests[0] : null;
+  const myActive = !l.isOwner ? l.requests.find((r) => r.status === 'pending' || r.status === 'accepted') : null;
+  const myLast = !l.isOwner ? [...l.requests].sort((a, b) => b.createdAt - a.createdAt)[0] : null;
 
   return (
     <div className="space-y-6">
@@ -115,7 +79,6 @@ export default function ListingDetail({ id }) {
           </dl>
           {l.description && <p className="whitespace-pre-line text-stone-700 dark:text-stone-300">{l.description}</p>}
           <p className="text-xs text-stone-600 dark:text-stone-400">{formatDateTime(l.createdAt, lang)} · {t('swap.cityOnly')}</p>
-          {!l.isOwner && <ReportBlock targetType="listing" targetId={l.id} blockTarget={l.id} />}
         </div>
       </div>
 
@@ -136,10 +99,7 @@ export default function ListingDetail({ id }) {
                   <div className="text-xs text-stone-600 dark:text-stone-400">{formatDateTime(r.createdAt, lang)}</div>
                 </div>
                 <RequestBadge status={r.status} />
-                <div className="flex flex-wrap gap-2">
-                  <Link to={`/swap/requests/${r.id}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-stone-300 px-3 text-sm font-semibold hover:bg-stone-50 dark:border-stone-600 dark:hover:bg-stone-800"><Icon name="message" className="h-4 w-4" />{t('swap.messages')}</Link>
-                  {r.status === 'pending' && l.status === 'open' && <Button size="sm" icon="check" loading={busy === r.id} onClick={() => accept(r)}>{t('swap.accept')}</Button>}
-                </div>
+                {r.status === 'pending' && l.status === 'open' && <Button size="sm" icon="check" loading={busy === r.id} onClick={() => accept(r)}>{t('swap.accept')}</Button>}
               </li>
             ))}
           </ul>
@@ -147,19 +107,23 @@ export default function ListingDetail({ id }) {
       ) : (
         <Card className="p-5">
           <h2 className="mb-4 text-lg font-bold">{t('swap.yourRequest')}</h2>
-          {myRequest ? (
+          {myActive ? (
             <div className="flex flex-wrap items-center gap-3">
-              <RequestBadge status={myRequest.status} />
-              {(myRequest.status === 'pending' || myRequest.status === 'accepted') && (
-                <Link to={`/swap/requests/${myRequest.id}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-leaf-700 px-3 text-sm font-semibold text-white hover:bg-leaf-800"><Icon name="message" className="h-4 w-4" />{t('swap.openChat')}</Link>
-              )}
-              {myRequest.status === 'pending' && <Button size="sm" variant="secondary" loading={busy === myRequest.id} onClick={() => withdraw(myRequest)}>{t('swap.withdraw')}</Button>}
-              {myRequest.status === 'accepted' && <Notice tone="green" icon="check" className="w-full">{t('swap.acceptedYou')}</Notice>}
+              <RequestBadge status={myActive.status} />
+              {myActive.status === 'pending' && <Button size="sm" variant="secondary" loading={busy === myActive.id} onClick={() => withdraw(myActive)}>{t('swap.withdraw')}</Button>}
+              {myActive.status === 'accepted' && <Notice tone="green" icon="check" className="w-full">{t('swap.acceptedYou')}</Notice>}
             </div>
           ) : l.status === 'open' ? (
-            <RequestForm listing={l} onSent={reload} />
+            <div className="space-y-3">
+              {myLast && <div className="flex items-center gap-2 text-sm text-stone-600 dark:text-stone-400">{t('swap.lastRequest')} <RequestBadge status={myLast.status} /></div>}
+              <p className="text-sm text-stone-700 dark:text-stone-300">{t('swap.requestIntro')}</p>
+              <Button icon="send" loading={busy === 'request'} onClick={request}>{t('swap.sendRequest')}</Button>
+            </div>
           ) : (
-            <Notice tone="gray" icon="lock">{t('errors.listing_closed')}</Notice>
+            <div className="space-y-3">
+              {myLast && <RequestBadge status={myLast.status} />}
+              <Notice tone="gray" icon="lock">{t('errors.listing_closed')}</Notice>
+            </div>
           )}
         </Card>
       )}

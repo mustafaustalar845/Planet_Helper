@@ -11,7 +11,7 @@ import { ErrorState, Skeleton } from './components/ui';
 import OfflineBanner from './components/OfflineBanner';
 import { NotFound, Forbidden } from './components/StatusPages';
 import { onApiEvent } from './api';
-import { Login, Register, ForgotPassword, ResetPassword, PrivacyPage } from './pages/auth/AuthPages';
+import { Login, Register, PrivacyPage } from './pages/auth/AuthPages';
 import Dashboard from './pages/Dashboard';
 import PlantsList from './pages/plants/PlantsList';
 import PlantForm from './pages/plants/PlantForm';
@@ -26,15 +26,12 @@ import ExpertCase from './pages/expert/ExpertCase';
 import SwapHome from './pages/swap/SwapHome';
 import NewListing from './pages/swap/NewListing';
 import ListingDetail from './pages/swap/ListingDetail';
-import Conversation from './pages/swap/Conversation';
 import Settings from './pages/Settings';
 
 // access: 'public' (signed-out only), 'open' (anyone), 'owner', 'expert', 'user' (any signed-in role)
 const ROUTES = [
   { path: '/login', access: 'public', render: () => <Login /> },
   { path: '/register', access: 'public', render: () => <Register /> },
-  { path: '/forgot-password', access: 'public', render: () => <ForgotPassword /> },
-  { path: '/reset-password', access: 'open', render: () => <ResetPassword /> },
   { path: '/privacy', access: 'open', render: () => <PrivacyPage /> },
   { path: '/', access: 'owner', render: () => <Dashboard /> },
   { path: '/plants', access: 'owner', render: () => <PlantsList /> },
@@ -49,7 +46,6 @@ const ROUTES = [
   { path: '/swap', access: 'owner', render: () => <SwapHome /> },
   { path: '/swap/new', access: 'owner', render: () => <NewListing /> },
   { path: '/swap/listings/:id', access: 'owner', render: ({ id }) => <ListingDetail id={id} /> },
-  { path: '/swap/requests/:id', access: 'owner', render: ({ id }) => <Conversation id={id} /> },
   { path: '/expert', access: 'expert', render: () => <ExpertQueue /> },
   { path: '/expert/cases/:id', access: 'expert', render: ({ id }) => <ExpertCase id={id} /> },
   { path: '/settings', access: 'user', render: () => <Settings /> },

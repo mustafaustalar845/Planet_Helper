@@ -8,21 +8,20 @@ Every data call goes through `src/api`, so connecting to the real backend means 
 Run these in PowerShell from the repo root (`Planet_Helper/`).
 
 ```powershell
-# 1) Install Tailwind once (this updates package.json and package-lock.json automatically)
-docker compose run --rm frontend npm install -D tailwindcss@^4.3 @tailwindcss/vite@^4.3
-
-# 2) Rebuild and start the containers
+# 1) Build and start the containers (-V gives the container a fresh node_modules volume)
 docker compose up -d --build -V
 
-# 3) Open the app
+# 2) Open the app
 start http://localhost:5173
 ```
+
+Tailwind (`tailwindcss`, `@tailwindcss/vite`) is already in `package.json`. To add a package, use `docker compose run --rm frontend npm install <package>` and then repeat step 1.
 
 Other commands:
 
 ```powershell
 docker compose logs -f frontend                        # dev server logs
-docker compose run --rm frontend node --test           # unit tests (rules + translation keys)
+docker compose run --rm frontend node --test           # unit tests (rules + translation keys), works on Windows paths too
 docker compose run --rm frontend npm run build         # production build check
 ```
 
@@ -66,7 +65,7 @@ The **Demo** button (in the header and on the sign-in page) opens a panel where 
 7. **Scan:** the picker stays disabled until you tick the notice. A fake `.jpg` is rejected (D1, no case). A real photo uploads with a progress bar → "Tarama şu anda kullanılamıyor" (D4, Screening unavailable). In Demo test mode → "SİMÜLE SINIF" (D6). Inadequate → D5. Unusable → D2 with a replacement uploader.
 8. **Expert:** "Uzmana sor" (Ask an expert) without ticking consent gives an error. After sending, the button disappears (single active request). Sign in as `uzman@…`: the unshared Aloe case is not in the queue; Demo → "Paylaşılmamış vakayı aç" (Open unshared case) → "Yetkin yok" (No permission).
 9. **Deletion:** delete a case → it disappears from the list and the queue, and opening it gives "Sayfa bulunamadı" (Page not found). Demo → +24 h → the purge count drops to 0.
-10. **Swap:** "20 TL" in a title is blocked. A phone number in messages is blocked. Accepting a request closes the listing.
+10. **Swap:** "20 TL" or a phone number in a listing is blocked. Sign in as `demo2@…`, open Ayşe's listing and send a request: the button disappears (one active request) and "İsteği geri çek" (Withdraw request) asks for confirmation. As `demo1@…`, accepting the pending request on "Aloe yavruları" closes the listing.
 11. **Settings:** switching to English and dark mode survives a page reload.
 12. **Session / offline:** Demo → end session → the next action goes to sign-in with a message. Offline → banner plus "Tekrar dene" (Try again).
 13. **Accessibility:** complete the steps with the keyboard only (Tab / Enter / Space / Esc). At 360 px wide there is no horizontal scrolling.
@@ -74,11 +73,10 @@ The **Demo** button (in the header and on the sign-in page) opens a panel where 
 ## What is simulated (needs the backend)
 
 - Password hashing (the mock uses SHA-256; the backend must use Argon2 or bcrypt), sessions, the login attempt counter
-- Password reset e-mail (in demo the link is shown on screen)
 - Weather provider and cache (OpenWeather is called by the backend; the frontend holds no key)
 - Screening model (default **unavailable**; test mode produces labelled simulated results)
 - Photo storage and 24-hour purge (demo uses localStorage plus a simulated clock)
-- Expert provisioning, swap moderation (reports are only stored), blocking
+- Expert provisioning (experts exist only as seeded demo accounts)
 
 ## Folder structure
 
@@ -100,3 +98,8 @@ frontend/
     components/           ui kit, Icon, Layout, DemoPanel, WeatherPanel, PhotoPicker, plant parts
     pages/                auth, Dashboard, plants, Calendar, Weather, cases, expert, swap, Settings
 ```
+
+## Scope
+
+Messaging, reports, blocking and password reset are **not** in `docs/requirements.md` (FR-01–FR-12) and were removed; the code is kept on the `feat/frontend-ekstra` branch.
+These features are in the app but **not** in the requirements; the group still has to decide on them: password change, account deletion, display name, fertilizing and repotting reminders, the monthly calendar page, plant photo and note, listing photo, the KVKK notice page, the login lockout countdown, dark mode and the demo panel.

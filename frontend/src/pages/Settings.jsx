@@ -5,12 +5,10 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useConfirm } from '../context/ConfirmContext';
-import { useAsync } from '../lib/useAsync';
-import { useDemo } from '../lib/useDemo';
 import { passwordStrength, PASSWORD_MIN } from '../lib/password';
 import { errMsg, fieldErrors } from '../lib/errorText';
 import { Link, useRouter } from '../router';
-import { Button, Card, ErrorState, Field, Modal, Notice, PageHeader, PasswordInput, Segmented, inputCls } from '../components/ui';
+import { Button, Card, Field, Modal, Notice, PageHeader, PasswordInput, Segmented, inputCls } from '../components/ui';
 import Icon from '../components/Icon';
 import { PasswordMeter } from './auth/AuthPages';
 import { CityPicker } from './WeatherPage';
@@ -117,34 +115,6 @@ function DeleteAccount() {
   );
 }
 
-function Blocked() {
-  const { t } = useI18n();
-  const notify = useToast();
-  const { data, error, reload, setData } = useAsync(() => api.listBlocked(), []);
-  const unblock = async (u) => {
-    try {
-      await api.unblock(u.userId);
-      setData((list) => list.filter((x) => x.userId !== u.userId));
-      notify(t('settings.unblocked', { name: u.name }));
-    } catch (e) {
-      notify(errMsg(t, e), 'error');
-    }
-  };
-  if (error) return <ErrorState error={error} onRetry={reload} compact />;
-  if (!data) return null;
-  if (data.length === 0) return <p className="text-sm text-stone-600 dark:text-stone-400">{t('settings.noBlocked')}</p>;
-  return (
-    <ul className="divide-y divide-stone-100 dark:divide-stone-800">
-      {data.map((u) => (
-        <li key={u.userId} className="flex items-center justify-between gap-2 py-2">
-          <span className="font-medium">{u.name}</span>
-          <Button size="sm" variant="secondary" onClick={() => unblock(u)}>{t('settings.unblock')}</Button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function DisplayName() {
   const { t } = useI18n();
   const { user, setUser } = useAuth();
@@ -184,7 +154,6 @@ export default function Settings() {
   const { theme, setTheme } = useTheme();
   const { user, logout } = useAuth();
   const confirm = useConfirm();
-  const demo = useDemo();
   const owner = user.role === 'owner';
 
   const doLogout = async () => {
@@ -229,12 +198,6 @@ export default function Settings() {
       <Section icon="lock" title={t('settings.changePassword')}>
         <ChangePassword />
       </Section>
-
-      {owner && demo.swapEnabled && (
-        <Section icon="ban" title={t('settings.blockedTitle')}>
-          <Blocked />
-        </Section>
-      )}
 
       <Section icon="shield" title={t('settings.privacy')}>
         <p className="mb-3 text-sm text-stone-700 dark:text-stone-300">{t('settings.privacyText')}</p>

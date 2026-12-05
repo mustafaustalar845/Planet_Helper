@@ -5,8 +5,8 @@
 import { ApiError } from '../errors';
 import { emit } from '../events';
 
-const DB_KEY = 'lg_db_v2';
-const DEMO_KEY = 'lg_demo_v2';
+const DB_KEY = 'lg_db_v3';
+const DEMO_KEY = 'lg_demo_v3';
 const IMG_PREFIX = 'lg_img_';
 export const TOKEN_KEY = 'lg_token';
 

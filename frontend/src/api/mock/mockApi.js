@@ -1,7 +1,7 @@
 // In-browser demo backend. It enforces the same rules the real backend must:
 // ownership checks, roles, idempotency keys, screening decision table,
 // forecast freshness and photo revocation. Backend-only behaviour such as
-// sending e-mails, moderation and real model inference is SIMULATED here.
+// real model inference and photo storage are SIMULATED here.
 
 import { ApiError } from '../errors';
 import { emit } from '../events';
@@ -293,32 +293,6 @@ export const mockApi = {
 
   me: () => call(async (db, user) => publicUser(user), { write: false, delay: 120 }),
 
-  requestPasswordReset: ({ email }) => call(async (db) => {
-    const e = String(email || '').trim().toLowerCase();
-    const user = db.users.find((u) => u.email === e);
-    let demoToken = null;
-    if (user) {
-      demoToken = uuid();
-      db.resetTokens[demoToken] = { userId: user.id, exp: clock.now() + H };
-    }
-    // Same answer whether or not the account exists. E-mail sending is SIMULATED:
-    // the demo returns the link so it can be tested without a mail server.
-    return { ok: true, demoToken };
-  }, { auth: false, write: false }),
-
-  resetPassword: ({ token, password }) => call(async (db) => {
-    const r = db.resetTokens[token];
-    if (!r || r.exp < clock.now()) throw new ApiError('reset_invalid', 400);
-    const len = [...String(password || '')].length;
-    if (len < PASSWORD_MIN || len > PASSWORD_MAX) throw new ApiError('validation', 422, { fields: { password: 'validation.passwordMin' } });
-    const user = db.users.find((u) => u.id === r.userId);
-    user.salt = shortId('s');
-    user.passwordHash = await hashPassword(password, user.salt);
-    delete db.resetTokens[token];
-    Object.keys(db.sessions).forEach((k) => db.sessions[k].userId === user.id && delete db.sessions[k]);
-    return { ok: true };
-  }, { auth: false, write: false }),
-
   changePassword: ({ current, next }) => call(async (db, user) => {
     const u = db.users.find((x) => x.id === user.id);
     if ((await hashPassword(String(current || ''), u.salt)) !== u.passwordHash) {
@@ -348,8 +322,6 @@ export const mockApi = {
     db.careEvents = db.careEvents.filter((e) => e.ownerId !== u.id);
     db.listings = db.listings.filter((l) => l.ownerId !== u.id);
     db.requests = db.requests.filter((r) => !goneRequests.has(r.id));
-    db.messages = db.messages.filter((m) => !goneRequests.has(m.requestId));
-    db.blocks = db.blocks.filter((b) => b.by !== u.id && b.userId !== u.id);
     db.users = db.users.filter((x) => x.id !== u.id);
     Object.keys(db.sessions).forEach((k) => db.sessions[k].userId === u.id && delete db.sessions[k]);
     return { ok: true };
@@ -601,11 +573,9 @@ export const mockApi = {
   // ---------------- swap (FR-12 preview) ----------------
   listListings: ({ cityId, q } = {}) => call(async (db, user) => {
     if (!getDemo().swapEnabled) throw new ApiError('feature_off', 503);
-    const blocked = new Set(db.blocks.filter((b) => b.by === user.id).map((b) => b.userId));
-    const blockedMe = new Set(db.blocks.filter((b) => b.userId === user.id).map((b) => b.by));
     const query = String(q || '').trim().toLocaleLowerCase('tr');
     return db.listings
-      .filter((l) => l.status === 'open' && l.ownerId !== user.id && !blocked.has(l.ownerId) && !blockedMe.has(l.ownerId))
+      .filter((l) => l.status === 'open' && l.ownerId !== user.id)
       .filter((l) => !cityId || l.cityId === cityId)
       .filter((l) => !query || `${l.title} ${l.speciesText}`.toLocaleLowerCase('tr').includes(query))
       .sort((a, b) => b.createdAt - a.createdAt)
@@ -622,8 +592,7 @@ export const mockApi = {
     const l = db.listings.find((x) => x.id === id);
     if (!l) throw new ApiError('not_found', 404);
     const isOwner = l.ownerId === user.id;
-    const blocked = db.blocks.some((b) => (b.by === user.id && b.userId === l.ownerId) || (b.by === l.ownerId && b.userId === user.id));
-    if (!isOwner && (blocked || l.status !== 'open') && !db.requests.some((r) => r.listingId === id && r.requesterId === user.id)) {
+    if (!isOwner && l.status !== 'open' && !db.requests.some((r) => r.listingId === id && r.requesterId === user.id)) {
       throw new ApiError('not_found', 404);
     }
     const nameOf = (uid) => db.users.find((u) => u.id === uid)?.displayName || '—';
@@ -672,19 +641,14 @@ export const mockApi = {
     return { ok: true };
   }, { role: 'owner' }),
 
-  requestSwap: (listingId, { message }) => call(async (db, user) => {
+  requestSwap: (listingId) => call(async (db, user) => {
     const l = db.listings.find((x) => x.id === listingId);
     if (!l || l.status !== 'open') throw new ApiError('listing_closed', 409);
     if (l.ownerId === user.id) throw new ApiError('forbidden', 403);
-    if (db.blocks.some((b) => (b.by === l.ownerId && b.userId === user.id) || (b.by === user.id && b.userId === l.ownerId))) throw new ApiError('blocked', 403);
     const existing = db.requests.find((r) => r.listingId === listingId && r.requesterId === user.id && (r.status === 'pending' || r.status === 'accepted'));
     if (existing) return existing; // only one active request per listing and user
-    const text = String(message || '').trim();
-    const prob = swapTextProblem(text);
-    if (prob) throw new ApiError('validation', 422, { fields: { message: prob } });
     const r = { id: shortId('r'), listingId, requesterId: user.id, status: 'pending', createdAt: clock.now() };
     db.requests.push(r);
-    if (text) db.messages.push({ id: shortId('m'), requestId: r.id, senderId: user.id, text: text.slice(0, 500), at: clock.now() });
     return r;
   }, { role: 'owner' }),
 
@@ -711,56 +675,6 @@ export const mockApi = {
     const l = db.listings.find((x) => x.id === r.listingId);
     return { ...r, listingTitle: l?.title || '—', cityId: l?.cityId, ownerName: db.users.find((u) => u.id === l?.ownerId)?.displayName || '—' };
   }), { role: 'owner', write: false }),
-
-  listMessages: (requestId) => call(async (db, user) => {
-    const r = db.requests.find((x) => x.id === requestId);
-    const l = r && db.listings.find((x) => x.id === r.listingId);
-    if (!r || !l || (r.requesterId !== user.id && l.ownerId !== user.id)) throw new ApiError('not_found', 404);
-    const nameOf = (uid) => db.users.find((u) => u.id === uid)?.displayName || '—';
-    return db.messages.filter((m) => m.requestId === requestId).sort((a, b) => a.at - b.at).map((m) => ({ ...m, mine: m.senderId === user.id, senderName: nameOf(m.senderId) }));
-  }, { role: 'owner', write: false, delay: 150 }),
-
-  sendMessage: (requestId, { text }) => call(async (db, user) => {
-    const r = db.requests.find((x) => x.id === requestId);
-    const l = r && db.listings.find((x) => x.id === r.listingId);
-    if (!r || !l || (r.requesterId !== user.id && l.ownerId !== user.id)) throw new ApiError('not_found', 404);
-    if (!['pending', 'accepted'].includes(r.status)) throw new ApiError('conversation_closed', 409);
-    const other = r.requesterId === user.id ? l.ownerId : r.requesterId;
-    if (db.blocks.some((b) => (b.by === other && b.userId === user.id) || (b.by === user.id && b.userId === other))) throw new ApiError('blocked', 403);
-    const t = String(text || '').trim();
-    if (!t || t.length > 500) throw new ApiError('validation', 422, { fields: { text: 'validation.message' } });
-    const prob = swapTextProblem(t);
-    if (prob) throw new ApiError('validation', 422, { fields: { text: prob } });
-    const m = { id: shortId('m'), requestId, senderId: user.id, text: t, at: clock.now() };
-    db.messages.push(m);
-    return { ...m, mine: true, senderName: user.displayName };
-  }, { role: 'owner', delay: 150 }),
-
-  report: ({ targetType, targetId, reason }) => call(async (db, user) => {
-    // Moderation workflow is SIMULATED: the report is only stored.
-    db.reports.push({ id: shortId('rep'), by: user.id, targetType, targetId, reason, at: clock.now() });
-    return { ok: true };
-  }, { role: 'owner' }),
-
-  block: (userIdOrListingId) => call(async (db, user) => {
-    let target = userIdOrListingId;
-    const l = db.listings.find((x) => x.id === userIdOrListingId);
-    if (l) target = l.ownerId;
-    const r = db.requests.find((x) => x.id === userIdOrListingId);
-    if (r) target = r.requesterId === user.id ? db.listings.find((x) => x.id === r.listingId)?.ownerId : r.requesterId;
-    if (!target || target === user.id) throw new ApiError('validation', 422);
-    if (!db.blocks.some((b) => b.by === user.id && b.userId === target)) db.blocks.push({ by: user.id, userId: target, at: clock.now() });
-    return { ok: true };
-  }, { role: 'owner' }),
-
-  unblock: (userId) => call(async (db, user) => {
-    db.blocks = db.blocks.filter((b) => !(b.by === user.id && b.userId === userId));
-    return { ok: true };
-  }, { role: 'owner' }),
-
-  listBlocked: () => call(async (db, user) => db.blocks.filter((b) => b.by === user.id).map((b) => ({
-    userId: b.userId, name: db.users.find((u) => u.id === b.userId)?.displayName || '—', at: b.at,
-  })), { role: 'owner', write: false }),
 
   // ---------------- demo controls (mock only) ----------------
   demo: {

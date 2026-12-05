@@ -25,7 +25,7 @@ function ListingCard({ l, mine }) {
           <KindBadge kind={l.kind} />
           <Badge tone="gray" icon="mapPin">{cityById(l.cityId)?.name}</Badge>
           {mine && <Badge tone={l.status === 'open' ? 'green' : 'gray'}>{t(`swap.listingStatus.${l.status}`)}</Badge>}
-          {mine && l.pendingCount > 0 && <Badge tone="sky" icon="message">{t('swap.pendingCount', { n: l.pendingCount })}</Badge>}
+          {mine && l.pendingCount > 0 && <Badge tone="sky" icon="send">{t('swap.pendingCount', { n: l.pendingCount })}</Badge>}
         </div>
         <p className="mt-auto pt-3 text-xs text-stone-600 dark:text-stone-400">{mine ? t('swap.yourListing') : l.ownerName} · {formatDateTime(l.createdAt, lang)}</p>
       </div>
@@ -91,13 +91,13 @@ function MyRequests() {
     <div>
       {loading && !data && <SkeletonList rows={3} />}
       {error && <ErrorState error={error} onRetry={reload} />}
-      {data && data.length === 0 && <EmptyState icon="message" title={t('swap.noRequestsTitle')} text={t('swap.noRequestsText')} />}
+      {data && data.length === 0 && <EmptyState icon="send" title={t('swap.noRequestsTitle')} text={t('swap.noRequestsText')} />}
       {data && data.length > 0 && (
         <ul className="space-y-3">
           {data.map((r) => (
             <li key={r.id}>
-              <Card as={Link} to={`/swap/requests/${r.id}`} className="flex items-center gap-3 p-4 hover:shadow-lg">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-100"><Icon name="message" /></span>
+              <Card as={Link} to={`/swap/listings/${r.listingId}`} className="flex items-center gap-3 p-4 hover:shadow-lg">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-100"><Icon name="send" /></span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-semibold">{r.listingTitle}</div>
                   <div className="text-xs text-stone-600 dark:text-stone-400">{r.ownerName} · {cityById(r.cityId)?.name} · {formatDateTime(r.createdAt, lang)}</div>
@@ -143,7 +143,7 @@ export default function SwapHome() {
         options={[
           { value: 'browse', label: t('swap.tabBrowse'), icon: 'search' },
           { value: 'mine', label: t('swap.tabMine'), icon: 'sprout' },
-          { value: 'requests', label: t('swap.tabRequests'), icon: 'message' },
+          { value: 'requests', label: t('swap.tabRequests'), icon: 'send' },
         ]}
       />
       {tab === 'browse' && <Browse />}

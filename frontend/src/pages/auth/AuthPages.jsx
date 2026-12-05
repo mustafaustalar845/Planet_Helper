@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, useRouter } from '../../router';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../context/ToastContext';
 import { api, USE_MOCK } from '../../api';
 import { Button, Field, Modal, Notice, PasswordInput, inputCls } from '../../components/ui';
 import Icon from '../../components/Icon';
@@ -145,9 +144,6 @@ export function Login() {
         <Field label={t('auth.password')} error={errors.password}>
           <PasswordInput value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete="current-password" />
         </Field>
-        <div className="flex justify-end">
-          <Link to="/forgot-password" className="text-sm font-semibold text-leaf-800 underline-offset-4 hover:underline dark:text-leaf-300">{t('auth.forgot')}</Link>
-        </div>
         <Button type="submit" size="lg" className="w-full" loading={busy} disabled={secondsLeft > 0}>
           {secondsLeft > 0 ? t('auth.waitSeconds', { s: secondsLeft }) : t('auth.login')}
         </Button>
@@ -246,109 +242,6 @@ export function Register() {
       <Modal open={privacyOpen} onClose={() => setPrivacyOpen(false)} title={t('privacy.title')} size="lg">
         <PrivacyText />
       </Modal>
-    </AuthShell>
-  );
-}
-
-// ---------------- Forgot / reset password ----------------
-export function ForgotPassword() {
-  const { t } = useI18n();
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(null);
-
-  const submit = async (e) => {
-    e.preventDefault();
-    if (!isEmail(email)) {
-      setError(t('validation.email'));
-      return;
-    }
-    setError(null);
-    setBusy(true);
-    try {
-      setDone(await api.requestPasswordReset({ email }));
-    } catch (err) {
-      setError(errMsg(t, err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <AuthShell title={t('auth.forgotTitle')} subtitle={t('auth.forgotSubtitle')}>
-      {done ? (
-        <div className="space-y-4">
-          <Notice tone="green" icon="check" title={t('auth.forgotSentTitle')}>{t('auth.forgotSent')}</Notice>
-          {USE_MOCK && (
-            <Notice tone="sun" icon="flask" title={t('common.simulation')}>
-              {t('auth.forgotDemo')}
-              {done.demoToken && (
-                <div className="mt-2"><Link className="font-semibold underline" to={`/reset-password?token=${done.demoToken}`}>{t('auth.openDemoLink')}</Link></div>
-              )}
-            </Notice>
-          )}
-          <Link to="/login" className="inline-flex items-center gap-1 font-semibold text-leaf-800 dark:text-leaf-300"><Icon name="chevronLeft" className="h-4 w-4" /> {t('auth.backToLogin')}</Link>
-        </div>
-      ) : (
-        <form onSubmit={submit} noValidate className="space-y-5">
-          <Field label={t('auth.email')} error={error}>
-            <input type="email" autoComplete="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} />
-          </Field>
-          <Button type="submit" size="lg" className="w-full" loading={busy}>{t('auth.sendReset')}</Button>
-          <Link to="/login" className="inline-flex items-center gap-1 text-sm font-semibold text-leaf-800 dark:text-leaf-300"><Icon name="chevronLeft" className="h-4 w-4" /> {t('auth.backToLogin')}</Link>
-        </form>
-      )}
-    </AuthShell>
-  );
-}
-
-export function ResetPassword() {
-  const { t } = useI18n();
-  const { query, navigate } = useRouter();
-  const notify = useToast();
-  const { clearLocal } = useAuth();
-  const token = query.get('token') || '';
-  const [form, setForm] = useState({ password: '', confirm: '' });
-  const [errors, setErrors] = useState({});
-  const [formError, setFormError] = useState(null);
-  const [busy, setBusy] = useState(false);
-
-  const submit = async (e) => {
-    e.preventDefault();
-    const errs = {};
-    if (!passwordStrength(form.password).ok) errs.password = t('validation.passwordMin', { min: PASSWORD_MIN });
-    if (form.confirm !== form.password) errs.confirm = t('validation.passwordMatch');
-    setErrors(errs);
-    if (Object.keys(errs).length) return;
-    setBusy(true);
-    try {
-      await api.resetPassword({ token, password: form.password });
-      clearLocal();
-      notify(t('auth.resetDone'));
-      navigate('/login', { replace: true });
-    } catch (err) {
-      setFormError(err);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <AuthShell title={t('auth.resetTitle')}>
-      <form onSubmit={submit} noValidate className="space-y-5">
-        {(!token || formError) && <Notice tone="coral" icon="alert">{formError ? errMsg(t, formError) : t('errors.reset_invalid')}</Notice>}
-        <div>
-          <Field label={t('auth.newPassword')} error={errors.password} hint={t('auth.passwordRule', { min: PASSWORD_MIN })}>
-            <PasswordInput value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete="new-password" />
-          </Field>
-          <PasswordMeter value={form.password} />
-        </div>
-        <Field label={t('auth.passwordConfirm')} error={errors.confirm}>
-          <PasswordInput value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} autoComplete="new-password" />
-        </Field>
-        <Button type="submit" size="lg" className="w-full" loading={busy} disabled={!token}>{t('auth.setPassword')}</Button>
-      </form>
     </AuthShell>
   );
 }

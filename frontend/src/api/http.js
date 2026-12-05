@@ -1,5 +1,5 @@
 // Real backend client (VITE_USE_MOCK=false). Same method names as mockApi.
-// Endpoints are listed in docs/frontend-api-contract.md. No API keys live in
+// Endpoints are listed in docs/frontend/api-contract.md. No API keys live in
 // the frontend: the weather provider key stays on the server (NFR-02).
 
 import { ApiError } from './errors';
@@ -93,6 +93,31 @@ function formOf(obj) {
   return f;
 }
 
+// Form values arrive as strings; the API takes numbers and null for empty optional fields.
+const intOrNull = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
+function plantBody(d) {
+  return {
+    name: String(d.name || '').trim(),
+    speciesId: d.speciesId,
+    location: d.location,
+    wateringIntervalDays: Number(d.wateringIntervalDays),
+    intervalSource: d.intervalSource,
+    fertilizeEveryDays: intOrNull(d.fertilizeEveryDays),
+    repotEveryMonths: intOrNull(d.repotEveryMonths),
+    note: String(d.note || '').trim(),
+  };
+}
+function listingBody(d) {
+  return {
+    title: String(d.title || '').trim(),
+    kind: d.kind,
+    speciesText: String(d.speciesText || '').trim(),
+    quantity: Number(d.quantity),
+    cityId: d.cityId,
+    description: String(d.description || '').trim(),
+  };
+}
+
 const q = (params) => {
   const s = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''));
   const str = s.toString();
@@ -106,8 +131,6 @@ export const httpApi = {
   login: (d) => request('/auth/login', { method: 'POST', body: d, auth: false }),
   logout: () => request('/auth/logout', { method: 'POST' }),
   me: () => request('/auth/me'),
-  requestPasswordReset: (d) => request('/auth/password-reset/request', { method: 'POST', body: d, auth: false }),
-  resetPassword: (d) => request('/auth/password-reset/confirm', { method: 'POST', body: d, auth: false }),
   changePassword: (d) => request('/auth/password/change', { method: 'POST', body: d }),
   deleteAccount: (d) => request('/auth/me', { method: 'DELETE', body: d }),
   updateProfile: (d) => request('/auth/me', { method: 'PATCH', body: d }),
@@ -115,12 +138,12 @@ export const httpApi = {
   listPlants: () => request('/plants'),
   getPlant: (id) => request(`/plants/${id}`),
   createPlant: async ({ photo, ...d }) => {
-    const p = await request('/plants', { method: 'POST', body: d });
+    const p = await request('/plants', { method: 'POST', body: plantBody(d) });
     if (photo) await upload(`/plants/${p.id}/photo`, formOf({ image: photo }));
     return photo ? request(`/plants/${p.id}`) : p;
   },
   updatePlant: async (id, { photo, removePhoto, ...d }) => {
-    const p = await request(`/plants/${id}`, { method: 'PATCH', body: d });
+    const p = await request(`/plants/${id}`, { method: 'PATCH', body: plantBody(d) });
     if (photo) await upload(`/plants/${id}/photo`, formOf({ image: photo }));
     else if (removePhoto) await request(`/plants/${id}/photo`, { method: 'DELETE' });
     return photo || removePhoto ? request(`/plants/${id}`) : p;
@@ -154,21 +177,15 @@ export const httpApi = {
   getListing: (id) => request(`/swap/listings/${id}`),
   getListingPhoto: (id) => request(`/swap/listings/${id}/photo`, { blob: true }).catch(() => null),
   createListing: async ({ photo, ...d }) => {
-    const l = await request('/swap/listings', { method: 'POST', body: d });
+    const l = await request('/swap/listings', { method: 'POST', body: listingBody(d) });
     if (photo) await upload(`/swap/listings/${l.id}/photo`, formOf({ image: photo }));
     return l;
   },
   closeListing: (id) => request(`/swap/listings/${id}/close`, { method: 'POST' }),
-  requestSwap: (id, d) => request(`/swap/listings/${id}/requests`, { method: 'POST', body: d }),
+  requestSwap: (id) => request(`/swap/listings/${id}/requests`, { method: 'POST' }),
   withdrawRequest: (id) => request(`/swap/requests/${id}/withdraw`, { method: 'POST' }),
   acceptRequest: (id) => request(`/swap/requests/${id}/accept`, { method: 'POST' }),
   myRequests: () => request('/swap/requests/mine'),
-  listMessages: (id) => request(`/swap/requests/${id}/messages`),
-  sendMessage: (id, d) => request(`/swap/requests/${id}/messages`, { method: 'POST', body: d }),
-  report: (d) => request('/reports', { method: 'POST', body: d }),
-  block: (target) => request('/blocks', { method: 'POST', body: { target } }),
-  unblock: (userId) => request(`/blocks/${userId}`, { method: 'DELETE' }),
-  listBlocked: () => request('/blocks'),
 
   demo: null,
 };
