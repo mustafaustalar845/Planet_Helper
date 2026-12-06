@@ -1,309 +1,338 @@
 @startuml LeafGuard_Class_Diagram
-title LeafGuard — UML Class Diagram (Section 5.7.1)
+title LeafGuard — UML Class Diagram (Aligned with Implemented Code — Section 5.7.1)
 skinparam classAttributeIconSize 0
+skinparam shadowing false
 
 package "Domain Enumerations" {
   enum UserRole {
-    PLANT_OWNER
-    AGRICULTURAL_EXPERT
+    owner
+    expert
   }
 
-  enum PlantHealthStatus {
-    HEALTHY
-    NEEDS_ATTENTION
-    DISEASED
+  enum PlantLocation {
+    indoor
+    outdoor
   }
 
   enum IntervalSource {
-    MANUAL
-    SUGGESTED
+    manual
+    suggested
   }
 
-  enum CaseStatus {
-    RETAKE
-    UNSUPPORTED_SPECIES
-    SCREENING_UNAVAILABLE
-    INCONCLUSIVE
-    PROVISIONAL_RESULT
-    PENDING_EXPERT_REVIEW
-    EXPERT_RESPONDED
-    CLARIFICATION_REQUESTED
-    DELETED
+  enum CareEventType {
+    water
+    fertilize
+    repot
+  }
+
+  enum OutcomeRule {
+    D1
+    D2
+    D3
+    D4
+    D5
+    D6
+  }
+
+  enum OutcomeCode {
+    retake
+    unsupported
+    unavailable
+    inconclusive
+    provisional
+  }
+
+  enum ReviewStatus {
+    not_requested
+    requested
+    reviewed
+    another_photo_requested
   }
 
   enum ReviewDecision {
-    OBSERVATION_SUBMITTED
-    REQUEST_CLEARER_IMAGE
+    response
+    another_photo
   }
 
   enum AlertType {
-    FROST
-    HEAT
+    frost
+    heat
+  }
+
+  enum SwapKind {
+    seedling
+    seed
+    cutting
   }
 
   enum ListingStatus {
-    ACTIVE
-    SWAP_AGREED
-    COMPLETED
-    CANCELLED
+    open
+    closed
   }
 
-  enum OfferStatus {
-    PENDING
-    ACCEPTED
-    REJECTED
-    WITHDRAWN
+  enum SwapRequestStatus {
+    pending
+    accepted
+    declined
+    withdrawn
   }
 }
 
 abstract class User {
-  # userId : int
-  # fullName : str
+  # id : int
+  # displayName : str
   # email : str
   # passwordHash : str
   # role : UserRole
-  # city : str
-  # locationLat : float
-  # locationLon : float
+  # cityId : str
   # kvkkConsent : bool
+  # failedLoginCount : int
+  # lockedUntil : datetime
   # createdAt : datetime
-  + registerOwner() : bool
-  + authenticate(password: str) : str
-  + updateCityPreference(city: str, lat: float, lon: float) : void
-  + clearCityPreference() : void
+  + registerOwner(data: RegisterRequest) : AuthResponse
+  + login(email: str, password: str) : AuthResponse
+  + updateProfile(cityId: str, displayName: str) : UserOut
+  + deleteAccount(password: str) : void
 }
 
 class PlantOwner {
-  - ownedPlantsCount : int
-  + addPlant(speciesId: int, nickname: str, isOutdoor: bool) : Plant
-  + archivePlant(plantId: int) : void
-  + logWatering(plantId: int, idempotencyKey: str, notes: str) : WateringLog
-  + uploadLeafPhoto(plantId: int, image: bytes, submissionKey: str) : DiseaseDiagnosis
-  + requestExpertReview(diagnosisId: int) : void
-  + deletePhotoCase(diagnosisId: int) : void
-  + createSwapListing(speciesName: str, desc: str, cityArea: str) : SeedlingSwapListing
-  + submitSwapOffer(listingId: int, offeredSeedling: str) : SwapOffer
-  + respondToSwapOffer(offerId: int, accept: bool) : void
+  + addPlant(data: PlantCreateRequest) : PlantOut
+  + archivePlant(plantId: int) : PlantOut
+  + logCareEvent(plantId: int, type: CareEventType, idempotencyKey: str) : CareLogResponse
+  + createCase(plantId: int, image: bytes, submissionKey: str) : CaseOut
+  + replaceCasePhoto(caseId: int, image: bytes, submissionKey: str) : CaseOut
+  + requestExpertReview(caseId: int, consent: bool, note: str) : CaseOut
+  + deleteCase(caseId: int) : void
+  + createListing(data: SwapListingCreateRequest) : SwapListingOut
+  + requestSwap(listingId: int) : SwapRequestOut
+  + acceptSwapRequest(requestId: int) : SwapRequestOut
 }
 
 class AgriculturalExpert {
   - expertiseField : str
   - licenseNumber : str
-  - verifiedStatus : bool
-  + getSharedPendingCases() : List<DiseaseDiagnosis>
-  + reviewSharedCase(diagnosisId: int, decision: ReviewDecision, notes: str) : ExpertReview
+  + listExpertQueue() : List<ExpertQueueItemOut>
+  + getExpertCase(caseId: int) : ExpertCaseDetailOut
+  + submitExpertResponse(caseId: int, decision: ReviewDecision, text: str) : void
+}
+
+class UserSession {
+  - id : int
+  - userId : int
+  - jti : str
+  - expiresAt : datetime
+  - revoked : bool
+  + revoke() : void
 }
 
 class SpeciesMetadata {
-  - speciesId : int
+  - speciesId : str
   - externalApiId : str
-  - commonName : str
+  - commonNameTr : str
+  - commonNameEn : str
   - scientificName : str
   - defaultWateringDays : int
-  - sunlightRequirement : str
   - isScreeningSupported : bool
   - cachedAt : datetime
   - expiresAt : datetime
-  + isCacheExpired() : bool
 }
 
 class Plant {
-  - plantId : int
+  - id : int
   - ownerId : int
-  - speciesId : int
-  - nickname : str
-  - isOutdoor : bool
+  - speciesId : str
+  - name : str
+  - location : PlantLocation
   - isArchived : bool
   - wateringIntervalDays : int
   - intervalSource : IntervalSource
+  - fertilizeEveryDays : int
+  - repotEveryMonths : int
+  - photoPath : str
   - lastWateredAt : datetime
-  - nextWateringAt : datetime
-  - healthStatus : PlantHealthStatus
-  + calculateNextWatering() : datetime
-  + markAsWatered(notes: str) : WateringLog
-  + archive() : void
-  + updateHealthStatus(status: PlantHealthStatus) : void
+  + calculateNextWateringDate() : str
+  + setArchived(archived: bool) : void
 }
 
-class WateringLog {
-  - logId : int
+class CareEvent {
+  - id : int
   - plantId : int
+  - ownerId : int
+  - eventType : CareEventType
   - idempotencyKey : str
-  - wateredAt : datetime
+  - occurredAt : datetime
   - notes : str
-  + recordEvent() : void
 }
 
 class DiseaseDiagnosis {
-  - diagnosisId : int
+  - id : int
   - plantId : int
+  - ownerId : int
   - submissionKey : str
   - imagePath : str
-  - predictedDisease : str
+  - photoCount : int
+  - outcomeRule : OutcomeRule
+  - outcomeCode : OutcomeCode
   - modelVersion : str
-  - confidenceScore : float
-  - recommendedTreatment : str
+  - predictedLabel : str
   - isSharedWithExpert : bool
+  - reviewStatus : ReviewStatus
   - isDeleted : bool
-  - status : CaseStatus
   - createdAt : datetime
-  + isEligibleForExpertShare() : bool
-  + requestExpertShare() : void
-  + markDeletedAndRevoke() : void
 }
 
 class ExpertReview {
-  - reviewId : int
+  - id : int
   - diagnosisId : int
   - expertId : int
-  - observationText : str
   - decision : ReviewDecision
+  - observationText : str
   - reviewedAt : datetime
-  + submitResponse() : void
+}
+
+class ReviewHistoryEvent {
+  - id : int
+  - diagnosisId : int
+  - eventType : str
+  - actorName : str
+  - note : str
+  - text : str
+  - createdAt : datetime
+}
+
+class MediaPurgeQueue {
+  - id : int
+  - filePath : str
+  - purgeAt : datetime
+  - purged : bool
+}
+
+class WeatherForecastCache {
+  - id : int
+  - cityId : str
+  - locationLat : float
+  - locationLon : float
+  - samplesJson : str
+  - sourceName : str
+  - fetchedAt : datetime
+  - expiresAt : datetime
 }
 
 class WeatherAlert {
-  - alertId : int
+  - id : int
   - userId : int
   - cacheId : int
-  - city : str
+  - cityId : str
   - alertType : AlertType
   - forecastTempC : float
   - thresholdC : float
   - forecastTime : datetime
-  - sourceName : str
-  - message : str
-  - isRead : bool
   - triggeredAt : datetime
-  + evaluateThreshold(tempC: float) : AlertType
-  + markAsRead() : void
 }
 
 class SeedlingSwapListing {
-  - listingId : int
+  - id : int
   - ownerId : int
-  - speciesName : str
+  - title : str
+  - kind : SwapKind
+  - speciesText : str
+  - quantity : int
   - description : str
-  - city : str
+  - cityId : str
+  - photoPath : str
   - status : ListingStatus
+  - acceptedRequestId : int
   - createdAt : datetime
-  + publishListing() : void
-  + markAgreed() : void
-  + completeSwap() : void
-  + cancelListing() : void
 }
 
-class SwapOffer {
-  - offerId : int
+class SwapRequest {
+  - id : int
   - listingId : int
-  - proposerId : int
-  - offeredSeedling : str
-  - message : str
-  - status : OfferStatus
+  - requesterId : int
+  - status : SwapRequestStatus
   - createdAt : datetime
-  + accept() : void
-  + reject() : void
-  + withdraw() : void
 }
 
 ' --- Design Pattern Interfaces & Implementations ---
 interface IDiseaseClassificationStrategy <<Strategy>> {
-  + predict(imageBytes: bytes, species: str) : ScreeningResult
+  + predict(imageBytes: bytes, speciesId: str, width: int, height: int, brightness: float, speciesSupported: bool) : ScreeningResult
 }
 
-class ColorTextureMLStrategy {
+class NullScreeningStrategy {
+  + predict(...) : ScreeningResult
+}
+
+class ValidatedMLStrategy <<future / NFR-07>> {
   - modelPath : str
   - modelVersion : str
-  + extractHSVAndTexture(imageBytes: bytes) : ndarray
-  + predict(imageBytes: bytes, species: str) : ScreeningResult
-}
-
-class CNNPyTorchStrategy {
-  - weightsPath : str
-  - modelVersion : str
-  + preprocessTensor(imageBytes: bytes) : Tensor
-  + predict(imageBytes: bytes, species: str) : ScreeningResult
+  + predict(...) : ScreeningResult
 }
 
 interface IPlantMetadataProvider <<Adapter>> {
-  + searchSpecies(query: str) : List<SpeciesMetadata>
-  + getSpeciesDetails(externalId: str) : SpeciesMetadata
+  + searchSpecies(db: Session, query: str) : List<SpeciesMetadata>
+  + getSpeciesDetails(db: Session, speciesId: str) : SpeciesMetadata
 }
 
-class OpenPlantAPIAdapter {
-  - baseUrl : str
-  - apiKey : str
-  - cooldownUntil : datetime
-  + searchSpecies(query: str) : List<SpeciesMetadata>
-  + getSpeciesDetails(externalId: str) : SpeciesMetadata
+class LocalCachedPlantProvider {
+  + searchSpecies(db: Session, query: str) : List<SpeciesMetadata>
+  + getSpeciesDetails(db: Session, speciesId: str) : SpeciesMetadata
 }
 
 interface IWeatherProvider <<Adapter>> {
-  + fetch24hForecast(lat: float, lon: float) : List<ForecastSample>
+  + sourceName : str
+  + fetchForecast(lat: float, lon: float) : List<ForecastSample>
 }
 
 class OpenWeatherMapAdapter {
   - baseUrl : str
-  - apiKey : str
-  - timeoutSec : int
-  - cooldownUntil : datetime
-  + fetch24hForecast(lat: float, lon: float) : List<ForecastSample>
+  - timeoutSeconds : float = 3.0
+  + fetchForecast(lat: float, lon: float) : List<ForecastSample>
 }
 
-interface IDataRepository <<Repository>> {
-  + save(entity: object) : object
-  + findById(id: int) : object
+class CaseService <<Service>> {
+  + createCase(db: Session, owner: User, plantId: int, rawBytes: bytes, submissionKey: str) : CaseOut
+  + replaceCasePhoto(db: Session, owner: User, caseId: int, rawBytes: bytes, submissionKey: str) : CaseOut
+  + deleteCase(db: Session, owner: User, caseId: int) : void
+  + requestExpertReview(db: Session, owner: User, caseId: int, data: ReviewRequestCreate) : CaseOut
+  + runDuePurges(db: Session) : int
 }
 
-class SQLiteRepository {
-  - dbPath : str
-  + save(entity: object) : object
-  + findById(id: int) : object
-}
-
-class DiseaseInferenceService <<Service>> {
-  - strategy : IDiseaseClassificationStrategy
-  + setStrategy(strategy: IDiseaseClassificationStrategy) : void
-  + screenLeafPhoto(plantId: int, image: bytes, submissionKey: str) : DiseaseDiagnosis
-}
-
-class WeatherAlertService <<Service>> {
-  - weatherProvider : IWeatherProvider
-  + getOrRefreshCityForecast(city: str) : ForecastCache
-  + checkOwnerAdvisories(userId: int) : List<WeatherAlert>
+class WeatherService <<Service>> {
+  + getWeatherAdvisories(db: Session, owner: User, refresh: bool) : WeatherAdvisoriesOut
 }
 
 ' --- Relationships ---
 PlantOwner --|> User
 AgriculturalExpert --|> User
 
+User "1" *-- "0..*" UserSession : tracks >
 PlantOwner "1" --> "0..*" Plant : owns >
 Plant "0..*" --> "0..1" SpeciesMetadata : references >
-Plant "1" *-- "0..*" WateringLog : records >
+Plant "1" *-- "0..*" CareEvent : logs >
 Plant "1" *-- "0..*" DiseaseDiagnosis : tracks cases >
 
-DiseaseDiagnosis "1" --> "0..1" ExpertReview : reviewed via >
+DiseaseDiagnosis "1" *-- "0..*" ExpertReview : reviewed via (1:N) >
+DiseaseDiagnosis "1" *-- "0..*" ReviewHistoryEvent : logs timeline >
 AgriculturalExpert "1" --> "0..*" ExpertReview : authors >
+CaseService ..> MediaPurgeQueue : schedules 24h purge >
 
-PlantOwner "1" *-- "0..*" WeatherAlert : receives advisories >
+PlantOwner "1" *-- "0..*" WeatherAlert : receives >
+WeatherForecastCache "0..1" --> "0..*" WeatherAlert : serves >
 
 PlantOwner "1" --> "0..*" SeedlingSwapListing : publishes >
-PlantOwner "1" --> "0..*" SwapOffer : submits >
-SeedlingSwapListing "1" *-- "0..*" SwapOffer : receives >
+PlantOwner "1" --> "0..*" SwapRequest : submits >
+SeedlingSwapListing "1" *-- "0..*" SwapRequest : receives >
 
-ColorTextureMLStrategy ..|> IDiseaseClassificationStrategy
-CNNPyTorchStrategy ..|> IDiseaseClassificationStrategy
-DiseaseInferenceService o--> IDiseaseClassificationStrategy : uses >
-DiseaseInferenceService ..> DiseaseDiagnosis : creates >
+NullScreeningStrategy ..|> IDiseaseClassificationStrategy
+ValidatedMLStrategy ..|> IDiseaseClassificationStrategy
+CaseService o--> IDiseaseClassificationStrategy : evaluates D1-D6 >
+CaseService ..> DiseaseDiagnosis : manages >
 
-OpenPlantAPIAdapter ..|> IPlantMetadataProvider
-IPlantMetadataProvider ..> SpeciesMetadata : fetches >
+LocalCachedPlantProvider ..|> IPlantMetadataProvider
+IPlantMetadataProvider ..> SpeciesMetadata : queries >
 OpenWeatherMapAdapter ..|> IWeatherProvider
-WeatherAlertService o--> IWeatherProvider : queries >
-WeatherAlertService ..> WeatherAlert : generates >
-
-SQLiteRepository ..|> IDataRepository
-DiseaseInferenceService ..> IDataRepository : persists via >
-WeatherAlertService ..> IDataRepository : caches & persists via >
+WeatherService o--> IWeatherProvider : queries >
+WeatherService ..> WeatherForecastCache : caches >
+WeatherService ..> WeatherAlert : generates >
 
 @enduml

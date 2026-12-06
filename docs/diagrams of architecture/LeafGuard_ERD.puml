@@ -1,150 +1,246 @@
 @startuml LeafGuard_ERD
-title LeafGuard — Entity-Relationship Diagram (SQLite Schema — Section 5.8.3)
+title LeafGuard — Entity-Relationship Diagram (SQLite ORM Schema — Section 5.8.3)
 hide circle
 skinparam linetype ortho
+skinparam shadowing false
 
-entity "users" as users {
-  * user_id : INTEGER <<PK>>
-  --
-  * full_name : TEXT
-  * email : TEXT <<UNIQUE>>
-  * password_hash : TEXT
-  * role : TEXT
-  city : TEXT
-  location_lat : REAL
-  location_lon : REAL
-  expertise_field : TEXT
-  license_number : TEXT
-  * kvkk_consent : BOOLEAN
-  * created_at : DATETIME
+package "Identity & Session Management" {
+  entity "users" as users {
+    * id : INTEGER <<PK>>
+    --
+    * display_name : VARCHAR(60)
+    * email : VARCHAR(255) <<UNIQUE>>
+    * password_hash : VARCHAR(255)
+    * role : VARCHAR(20)
+    city_id : VARCHAR(50)
+    * kvkk_consent : BOOLEAN
+    * failed_login_count : INTEGER
+    locked_until : DATETIME
+    expertise_field : VARCHAR(120)
+    license_number : VARCHAR(80)
+    * created_at : DATETIME
+  }
+
+  entity "user_sessions" as sessions {
+    * id : INTEGER <<PK>>
+    --
+    * user_id : INTEGER <<FK>>
+    * jti : VARCHAR(64) <<UNIQUE>>
+    * expires_at : DATETIME
+    * revoked : BOOLEAN
+    * created_at : DATETIME
+  }
+
+  entity "password_reset_tokens\n<<deferred UI>>" as resets {
+    * id : INTEGER <<PK>>
+    --
+    * user_id : INTEGER <<FK>>
+    * token_hash : VARCHAR(128) <<UNIQUE>>
+    * expires_at : DATETIME
+    * used : BOOLEAN
+    * created_at : DATETIME
+  }
 }
 
-entity "species_metadata" as species {
-  * species_id : INTEGER <<PK>>
-  --
-  external_api_id : TEXT <<UNIQUE>>
-  * common_name : TEXT
-  scientific_name : TEXT
-  * default_watering_days : INTEGER
-  sunlight_requirement : TEXT
-  * is_screening_supported : BOOLEAN
-  * cached_at : DATETIME
-  * expires_at : DATETIME
+package "Plants & Idempotent Care" {
+  entity "species_metadata" as species {
+    * species_id : VARCHAR(64) <<PK>>
+    --
+    external_api_id : VARCHAR(64) <<UNIQUE>>
+    * common_name_tr : VARCHAR(120)
+    * common_name_en : VARCHAR(120)
+    scientific_name : VARCHAR(160)
+    * default_watering_days : INTEGER
+    sunlight_requirement : VARCHAR(120)
+    * is_screening_supported : BOOLEAN
+    * cached_at : DATETIME
+    expires_at : DATETIME
+  }
+
+  entity "plants" as plants {
+    * id : INTEGER <<PK>>
+    --
+    * owner_id : INTEGER <<FK>>
+    * species_id : VARCHAR(64)
+    * name : VARCHAR(40)
+    * location : VARCHAR(20)
+    * is_archived : BOOLEAN
+    * watering_interval_days : INTEGER
+    * interval_source : VARCHAR(20)
+    fertilize_every_days : INTEGER
+    repot_every_months : INTEGER
+    * note : VARCHAR(500)
+    photo_path : VARCHAR(255)
+    last_watered_at : DATETIME
+    last_fertilized_at : DATETIME
+    last_repotted_at : DATETIME
+    * created_at : DATETIME
+    * updated_at : DATETIME
+  }
+
+  entity "care_events" as care {
+    * id : INTEGER <<PK>>
+    --
+    * plant_id : INTEGER <<FK>>
+    * owner_id : INTEGER <<FK>>
+    * event_type : VARCHAR(20)
+    idempotency_key : VARCHAR(128) <<UQ(owner_id, key)>>
+    * occurred_at : DATETIME
+    notes : VARCHAR(500)
+  }
 }
 
-entity "plants" as plants {
-  * plant_id : INTEGER <<PK>>
-  --
-  * owner_id : INTEGER <<FK>>
-  species_id : INTEGER <<FK, NULLABLE>>
-  * nickname : TEXT
-  * is_outdoor : BOOLEAN
-  * is_archived : BOOLEAN
-  * watering_interval_days : INTEGER
-  * interval_source : TEXT
-  last_watered_at : DATETIME
-  * next_watering_at : DATETIME
-  * health_status : TEXT
-  * created_at : DATETIME
+package "Leaf Cases, Expert Review & Purge" {
+  entity "disease_diagnoses" as diagnoses {
+    * id : INTEGER <<PK>>
+    --
+    * plant_id : INTEGER <<FK>>
+    * owner_id : INTEGER <<FK>>
+    submission_key : VARCHAR(128) <<UQ(owner_id, key)>>
+    * image_path : VARCHAR(255)
+    * photo_count : INTEGER
+    * last_photo_at : DATETIME
+    * outcome_rule : VARCHAR(10)
+    * outcome_code : VARCHAR(32)
+    model_version : VARCHAR(64)
+    predicted_label : VARCHAR(120)
+    * is_shared_with_expert : BOOLEAN
+    * review_status : VARCHAR(32)
+    * is_deleted : BOOLEAN
+    * created_at : DATETIME
+  }
+
+  entity "expert_reviews" as reviews {
+    * id : INTEGER <<PK>>
+    --
+    * diagnosis_id : INTEGER <<FK>>
+    * expert_id : INTEGER <<FK>>
+    * decision : VARCHAR(32)
+    * observation_text : TEXT
+    * reviewed_at : DATETIME
+  }
+
+  entity "review_history_events" as rhist {
+    * id : INTEGER <<PK>>
+    --
+    * diagnosis_id : INTEGER <<FK>>
+    * event_type : VARCHAR(32)
+    actor_name : VARCHAR(80)
+    note : TEXT
+    text : TEXT
+    * created_at : DATETIME
+  }
+
+  entity "media_purge_queue" as purge {
+    * id : INTEGER <<PK>>
+    --
+    * file_path : VARCHAR(255)
+    * purge_at : DATETIME
+    * purged : BOOLEAN
+  }
 }
 
-entity "watering_logs" as wlogs {
-  * log_id : INTEGER <<PK>>
-  --
-  * plant_id : INTEGER <<FK>>
-  * idempotency_key : TEXT <<UNIQUE>>
-  * watered_at : DATETIME
-  notes : TEXT
+package "Weather Advisories (Cache-First)" {
+  entity "weather_forecast_cache" as wcache {
+    * id : INTEGER <<PK>>
+    --
+    * city_id : VARCHAR(50) <<UNIQUE>>
+    * location_lat : FLOAT
+    * location_lon : FLOAT
+    * samples_json : TEXT
+    * source_name : VARCHAR(64)
+    * fetched_at : DATETIME
+    * expires_at : DATETIME
+  }
+
+  entity "weather_alerts" as alerts {
+    * id : INTEGER <<PK>>
+    --
+    * user_id : INTEGER <<FK>>
+    cache_id : INTEGER <<FK, NULLABLE>>
+    * city_id : VARCHAR(50)
+    * alert_type : VARCHAR(16)
+    * forecast_temp_c : FLOAT
+    * threshold_c : FLOAT
+    * forecast_time : DATETIME
+    * triggered_at : DATETIME
+  }
 }
 
-entity "disease_diagnoses" as diagnoses {
-  * diagnosis_id : INTEGER <<PK>>
-  --
-  * plant_id : INTEGER <<FK>>
-  * submission_key : TEXT <<UNIQUE>>
-  * image_path : TEXT
-  predicted_disease : TEXT
-  model_version : TEXT
-  confidence_score : REAL
-  recommended_treatment : TEXT
-  * is_shared_with_expert : BOOLEAN
-  * is_deleted : BOOLEAN
-  * status : TEXT
-  * created_at : DATETIME
+package "Seedling Swap (Preview + Deferred Moderation)" {
+  entity "seedling_swap_listings" as listings {
+    * id : INTEGER <<PK>>
+    --
+    * owner_id : INTEGER <<FK>>
+    * title : VARCHAR(60)
+    * kind : VARCHAR(20)
+    * species_text : VARCHAR(120)
+    * quantity : INTEGER
+    * description : VARCHAR(500)
+    * city_id : VARCHAR(50)
+    photo_path : VARCHAR(255)
+    * status : VARCHAR(20)
+    accepted_request_id : INTEGER
+    * created_at : DATETIME
+  }
+
+  entity "swap_requests" as sreqs {
+    * id : INTEGER <<PK>>
+    --
+    * listing_id : INTEGER <<FK>>
+    * requester_id : INTEGER <<FK>>
+    * status : VARCHAR(20)
+    * created_at : DATETIME
+  }
+
+  entity "swap_messages\n<<deferred UI>>" as smsg {
+    * id : INTEGER <<PK>>
+    --
+    * request_id : INTEGER <<FK>>
+    * sender_id : INTEGER <<FK>>
+    * text : VARCHAR(500)
+    * created_at : DATETIME
+  }
+
+  entity "reports\n<<deferred UI>>" as reports {
+    * id : INTEGER <<PK>>
+    --
+    * reporter_id : INTEGER <<FK>>
+    * target_type : VARCHAR(32)
+    * target_id : VARCHAR(64)
+    * reason : VARCHAR(500)
+    * created_at : DATETIME
+  }
+
+  entity "user_blocks\n<<deferred UI>>" as blocks {
+    * id : INTEGER <<PK>>
+    --
+    * blocker_id : INTEGER <<FK>>
+    * blocked_user_id : INTEGER <<FK>>
+    * created_at : DATETIME
+  }
 }
 
-entity "expert_reviews" as reviews {
-  * review_id : INTEGER <<PK>>
-  --
-  * diagnosis_id : INTEGER <<FK, UNIQUE>>
-  * expert_id : INTEGER <<FK>>
-  * observation_text : TEXT
-  * decision : TEXT
-  * reviewed_at : DATETIME
-}
-
-entity "weather_forecast_cache" as wcache {
-  * cache_id : INTEGER <<PK>>
-  --
-  * city : TEXT <<UNIQUE>>
-  * location_lat : REAL
-  * location_lon : REAL
-  * forecast_time : DATETIME
-  * min_temp_c : REAL
-  * max_temp_c : REAL
-  * source_name : TEXT
-  * cached_at : DATETIME
-  * expires_at : DATETIME
-}
-
-entity "weather_alerts" as alerts {
-  * alert_id : INTEGER <<PK>>
-  --
-  * user_id : INTEGER <<FK>>
-  cache_id : INTEGER <<FK, NULLABLE>>
-  * city : TEXT
-  * alert_type : TEXT
-  * forecast_temp_c : REAL
-  * threshold_c : REAL
-  * forecast_time : DATETIME
-  * source_name : TEXT
-  * message : TEXT
-  * is_read : BOOLEAN
-  * triggered_at : DATETIME
-}
-
-entity "seedling_swap_listings" as listings {
-  * listing_id : INTEGER <<PK>>
-  --
-  * owner_id : INTEGER <<FK>>
-  * species_name : TEXT
-  description : TEXT
-  * city : TEXT
-  * status : TEXT
-  * created_at : DATETIME
-}
-
-entity "swap_offers" as offers {
-  * offer_id : INTEGER <<PK>>
-  --
-  * listing_id : INTEGER <<FK>>
-  * proposer_id : INTEGER <<FK>>
-  * offered_seedling : TEXT
-  message : TEXT
-  * status : TEXT
-  * created_at : DATETIME
-}
-
+users ||--o{ sessions : "holds"
+users ||--o{ resets : "requests"
 users ||--o{ plants : "owns"
-species |o--o{ plants : "classifies"
-plants ||--o{ wlogs : "logs"
+species ..o{ plants : "references species_id"
+plants ||--o{ care : "logs"
+users ||--o{ care : "records"
 plants ||--o{ diagnoses : "tracks cases"
-diagnoses ||--o| reviews : "reviewed via"
+users ||--o{ diagnoses : "owns"
+diagnoses ||--o{ reviews : "1:N reviews"
 users ||--o{ reviews : "authors"
+diagnoses ||--o{ rhist : "timeline"
+diagnoses ..> purge : "queues old/deleted files"
 users ||--o{ alerts : "receives"
 wcache |o--o{ alerts : "serves"
 users ||--o{ listings : "publishes"
-listings ||--o{ offers : "receives"
-users ||--o{ offers : "proposes"
+listings ||--o{ sreqs : "receives"
+users ||--o{ sreqs : "submits"
+sreqs ||--o{ smsg : "messages"
+users ||--o{ smsg : "sends"
+users ||--o{ reports : "submits"
+users ||--o{ blocks : "blocks / blocked"
 
 @enduml
