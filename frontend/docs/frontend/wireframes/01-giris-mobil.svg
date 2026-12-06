@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+<title>Giriş · mobil</title>
+<rect id="Background" width="390" height="844" fill="#fbfaf7"/>
+<rect x="16" y="18" width="32" height="32" rx="10" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="58" y="40" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="800" fill="#1f1f1f" text-anchor="start">LeafGuard</text>
+<rect x="206" y="16" width="70" height="36" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="241" y="39" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f1f1f" text-anchor="middle">Demo</text>
+<text x="300" y="40" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#424242" text-anchor="start">EN</text>
+<rect x="334" y="24" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="16" y="122" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#1f1f1f" text-anchor="start">Tekrar hoş geldin</text>
+<text x="16" y="146" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#8a8a8a" text-anchor="start">Bitkilerinin durumuna bakmak için giriş yap.</text>
+<g id="Form">
+<g id="Field / E-posta">
+<text x="16" y="192" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="start">E-posta</text>
+<rect x="16" y="200" width="358" height="44" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="30" y="227" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#8a8a8a" text-anchor="start">ornek@eposta.com</text>
+</g>
+<g id="Field / Şifre">
+<text x="16" y="272" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="start">Şifre</text>
+<rect x="16" y="280" width="358" height="44" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="30" y="307" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#8a8a8a" text-anchor="start">••••••••••••••••</text>
+<rect x="340" y="292" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+</g>
+<g id="Button / Giriş yap">
+<rect x="16" y="338" width="358" height="50" rx="12" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="195.0" y="368.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Giriş yap</text>
+</g>
+</g>
+<text x="195.0" y="404" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#424242" text-anchor="middle">Hesabın yok mu?  Hesap oluştur</text>
+<g id="Demo accounts">
+<rect x="16" y="434" width="358" height="110" rx="18" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="32" y="462" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f1f1f" text-anchor="start">Demo hesaplar</text>
+<text x="32" y="480" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start">Şifre: leafguard-demo-2026</text>
+<g id="Button / Sahip 1">
+<rect x="32.0" y="494" width="103.33333333333333" height="36" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="83.66666666666666" y="517.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f1f1f" text-anchor="middle">Sahip 1</text>
+</g>
+<g id="Button / Sahip 2">
+<rect x="143.33333333333331" y="494" width="103.33333333333333" height="36" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="194.99999999999997" y="517.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f1f1f" text-anchor="middle">Sahip 2</text>
+</g>
+<g id="Button / Uzman">
+<rect x="254.66666666666666" y="494" width="103.33333333333333" height="36" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="306.3333333333333" y="517.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f1f1f" text-anchor="middle">Uzman</text>
+</g>
+</g>
+</svg>

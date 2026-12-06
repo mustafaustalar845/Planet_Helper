@@ -1,0 +1,33 @@
+%% UML Activity Diagram 4 - Non-commercial seedling swap (FR-12, later-release preview)
+flowchart TD
+  subgraph OW[Listing owner]
+    S(( )):::start --> A[Create listing: title, type, plant, quantity, city, optional photo]
+    G{Accept a pending request?}
+    H[Accept one request]
+    C1[Close listing without accepting]
+  end
+  subgraph SV[System]
+    B{Text free of phone, address and price?}
+    C[Publish listing - city only, no payment field]
+    F{Requester already has an active request?}
+    F1[Save pending request]
+    F2[Keep the existing request]
+    B1[Show warning in text]
+    I[Mark request accepted, close listing, end other pending requests]
+    J[Close listing, end pending requests]
+  end
+  subgraph RQ[Requester]
+    D[Browse open listings by city and species]
+    E[Send swap request]
+    W[Withdraw pending request]
+  end
+  A --> B
+  B -- No --> B1 --> A
+  B -- Yes --> C --> D --> E --> F
+  F -- Yes --> F2 --> G
+  F -- No --> F1 --> G
+  F1 -.-> W
+  G -- Yes --> H --> I --> X((( ))):::stop
+  G -- No --> C1 --> J --> X
+  classDef start fill:#111,stroke:#111,color:#111;
+  classDef stop fill:#111,stroke:#111,stroke-width:4px,color:#111;

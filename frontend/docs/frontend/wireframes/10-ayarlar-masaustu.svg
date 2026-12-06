@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1356" viewBox="0 0 1440 1356">
+<title>Ayarlar</title>
+<rect id="Background" width="1440" height="1356" fill="#fbfaf7"/>
+<g id="Sidebar">
+<rect x="0" y="0" width="272" height="1356" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<line x1="272" y1="0" x2="272" y2="1356" stroke="#c4c4c4"/>
+<rect x="24" y="22" width="36" height="36" rx="11" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="70" y="46" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="800" fill="#1f1f1f" text-anchor="start">LeafGuard</text>
+<rect x="30" y="102" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="117" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Ana sayfa</text>
+<rect x="30" y="150" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="165" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Bitkilerim</text>
+<rect x="30" y="198" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="213" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Sulama takvimi</text>
+<rect x="30" y="246" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="261" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Hava uyarıları</text>
+<rect x="30" y="294" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="309" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Hastalık taraması</text>
+<rect x="30" y="342" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="357" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Fide takası</text>
+<rect x="16" y="378" width="240" height="44" rx="14" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<rect x="30" y="390" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="405" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="start">Ayarlar</text>
+<line x1="16" y1="1206" x2="256" y2="1206" stroke="#c4c4c4"/>
+<text x="30" y="1240" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#424242" text-anchor="start">EN</text>
+<rect x="70" y="1226" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<rect x="176" y="1218" width="80" height="36" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="216" y="1241" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f1f1f" text-anchor="middle">Demo</text>
+<rect x="16" y="1268" width="240" height="64" rx="16" fill="#f4f4f4" stroke="none" stroke-width="1.5"/>
+<circle cx="48" cy="1300" r="18" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<text x="76" y="1296" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f1f1f" text-anchor="start">Ayşe D.</text>
+<text x="76" y="1314" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">Bitki sahibi</text>
+<rect x="222" y="1290" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+</g>
+<text x="476.0" y="74" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#1f1f1f" text-anchor="start">Ayarlar</text>
+<g id="Language and appearance">
+<rect x="476.0" y="96" width="760" height="196" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="496.0" y="116" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="526.0" y="132" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f1f1f" text-anchor="start">Dil ve görünüm</text>
+<text x="496.0" y="166" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="start">Dil</text>
+<rect x="496.0" y="174" width="160.20000000000002" height="40" rx="14" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="500.0" y="178" width="72.4" height="32" rx="10" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="536.2" y="199" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">Türkçe</text>
+<text x="612.3" y="199" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#424242" text-anchor="middle">English</text>
+<text x="496.0" y="240" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="start">Tema</text>
+<rect x="496.0" y="248" width="123.2" height="40" rx="14" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="500.0" y="252" width="57.6" height="32" rx="10" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="528.8" y="273" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">Açık</text>
+<text x="586.4" y="273" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#424242" text-anchor="middle">Koyu</text>
+</g>
+<g id="City">
+<rect x="476.0" y="308" width="760" height="170" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="496.0" y="328" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="526.0" y="344" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f1f1f" text-anchor="start">Şehir</text>
+<text x="496.0" y="378" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#424242" text-anchor="start">Seçili şehir: İstanbul</text>
+<rect x="496.0" y="392" width="300" height="44" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="510.0" y="419" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#424242" text-anchor="start">İstanbul</text>
+<g id="Button / Değiştir">
+<rect x="808.0" y="392" width="120" height="44" rx="12" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<rect x="824.6" y="406.0" width="16" height="16" rx="4" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<text x="877.0" y="419.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Değiştir</text>
+</g>
+<g id="Button / Şehri kaldır">
+<rect x="940.0" y="392" width="160" height="44" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="961.4" y="406.0" width="16" height="16" rx="4" fill="none" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="1029.0" y="419.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f1f1f" text-anchor="middle">Şehri kaldır</text>
+</g>
+<text x="496.0" y="460" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start">Cihaz konumu istenmez; yalnızca şehir düzeyinde konum kullanılır.</text>
+</g>
+<g id="Account">
+<rect x="476.0" y="494" width="760" height="190" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="496.0" y="514" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="526.0" y="530" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f1f1f" text-anchor="start">Hesap</text>
+<text x="496.0" y="564" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="start">E-posta</text>
+<text x="496.0" y="584" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#424242" text-anchor="start">demo1@leafguard.test · Bitki sahibi</text>
+<g id="Field / Görünen ad">
+<text x="496.0" y="610" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="start">Görünen ad</text>
+<rect x="496.0" y="618" width="610" height="44" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="510.0" y="645" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#8a8a8a" text-anchor="start">Ayşe D.</text>
+</g>
+<g id="Button / Kaydet">
+<rect x="1116.0" y="618" width="100" height="44" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="1166.0" y="645.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f1f1f" text-anchor="middle">Kaydet</text>
+</g>
+</g>
+<g id="Change password (not in requirements - ask group)">
+<rect x="476.0" y="700" width="760" height="300" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="496.0" y="720" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="526.0" y="736" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f1f1f" text-anchor="start">Şifre değiştir</text>
+<g id="Field / Mevcut şifre">
+<text x="496.0" y="770" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="start">Mevcut şifre</text>
+<rect x="496.0" y="778" width="720" height="44" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="1182.0" y="790" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+</g>
+<g id="Field / Yeni şifre">
+<text x="496.0" y="850" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="start">Yeni şifre</text>
+<rect x="496.0" y="858" width="720" height="44" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="1182.0" y="870" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+</g>
+<g id="Button / Şifre değiştir">
+<rect x="496.0" y="920" width="180" height="44" rx="12" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<rect x="519.8" y="934.0" width="16" height="16" rx="4" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<text x="595.0" y="947.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Şifre değiştir</text>
+</g>
+</g>
+<g id="Privacy and session">
+<rect x="476.0" y="1016" width="760" height="130" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="496.0" y="1036" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="526.0" y="1052" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f1f1f" text-anchor="start">Gizlilik ve oturum</text>
+<text x="496.0" y="1088" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f1f1f" text-anchor="start">KVKK aydınlatma metni  ›</text>
+<g id="Button / Çıkış yap">
+<rect x="496.0" y="1106" width="140" height="40" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="518.8" y="1118.0" width="16" height="16" rx="4" fill="none" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="575.0" y="1131.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f1f1f" text-anchor="middle">Çıkış yap</text>
+</g>
+</g>
+<g id="Delete account (not in requirements - ask group)">
+<rect x="476.0" y="1162" width="760" height="130" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="496.0" y="1182" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="526.0" y="1198" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f1f1f" text-anchor="start">Hesabı sil</text>
+<rect x="496.0" y="1222" width="432.0" height="7" rx="3" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<g id="Button / Hesabı sil">
+<rect x="496.0" y="1242" width="150" height="44" rx="12" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<rect x="520.0" y="1256.0" width="16" height="16" rx="4" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<text x="580.0" y="1269.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Hesabı sil</text>
+</g>
+</g>
+</svg>
