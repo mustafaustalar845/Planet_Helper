@@ -3,51 +3,50 @@ title LeafGuard — State Machine Diagram: Photo Case & Screening Lifecycle (Sec
 hide empty description
 skinparam shadowing false
 
-[*] --> ValidatingIntake : submitPhoto(image, submissionKey)
+[*] --> ValidatingIntake : createCase(plant_id, image, Idempotency-Key)
 
-ValidatingIntake --> [*] : [D1: fileInvalid] / rejectNoCase()
-ValidatingIntake --> PrivateCaseCreated : [fileValid] / stripExifAndStorePrivately()
+ValidatingIntake --> [*] : [D1: file invalid / >5 MiB / plant archived]\n/ raise 422 invalid_file or 409 plant_not_active
+ValidatingIntake --> PrivateCaseCreated : [JPEG/PNG valid] / sanitize_image_bytes() + save_private_jpeg()
 
-PrivateCaseCreated --> Screening : startScreeningGate()
-Screening : entry / checkQualityAndSpecies()
-Screening : do / evaluateModelAndThreshold()
+PrivateCaseCreated --> Screening : _evaluate_screening()
+Screening : entry / check species_supported & image usability
+Screening : do / screening_strategy.predict() -> decide_screening(D2..D6)
 
 state quality_gate <<choice>>
-Screening --> quality_gate : gateEvaluated()
+Screening --> quality_gate : outcome_evaluated()
 
-quality_gate --> RetakeRequired : [D2: imageUnusable]
-quality_gate --> EligiblePrivateCase : [imageUsable]
+quality_gate --> RetakeRequired : [D2: minDim < 256 or brightness out of range]\n/ outcome_code = "retake"
+quality_gate --> EligiblePrivateCase : [image usable]
 
-RetakeRequired : entry / promptRetake()
+RetakeRequired : entry / promptRetake() (409 not_eligible on share)
+RetakeRequired --> Screening : replaceCasePhoto() [POST /api/cases/{id}/photos]\n/ queue old image to MediaPurgeQueue (24h)
 RetakeRequired --> Deleted : deleteCase()
 
-state "EligiblePrivateCase (Private by Default)" as EligiblePrivateCase {
+state "EligiblePrivateCase (Private by Default, review_status = not_requested)" as EligiblePrivateCase {
   state outcome_gate <<choice>>
   [*] --> outcome_gate
-  outcome_gate --> UnsupportedSpecies : [D3: speciesUnsupported]
-  outcome_gate --> ScreeningUnavailable : [D4: modelNotReady]
-  outcome_gate --> Inconclusive : [D5: resultInadequate]
-  outcome_gate --> ProvisionalResult : [D6: resultAdequate]
+  outcome_gate --> UnsupportedSpecies : [D3: species_supported == false]\n/ outcome_code = "unsupported"
+  outcome_gate --> ScreeningUnavailable : [D4: model_ready == false (NullScreeningStrategy)]\n/ outcome_code = "unavailable"
+  outcome_gate --> Inconclusive : [D5: result_adequate == false]\n/ outcome_code = "inconclusive"
+  outcome_gate --> ProvisionalResult : [D6: result_adequate == true]\n/ outcome_code = "provisional"
 }
 
-EligiblePrivateCase --> ExpertReviewProcess : requestExpertReview() [expertEnabled]
+EligiblePrivateCase --> Screening : replaceCasePhoto() [POST /api/cases/{id}/photos]
+EligiblePrivateCase --> ExpertReviewProcess : requestExpertReview(consent=true)\n/ is_shared_with_expert = true, status = "requested"
 EligiblePrivateCase --> Deleted : deleteCase()
 
 state "ExpertReviewProcess (Explicitly Shared)" as ExpertReviewProcess {
-  [*] --> QueuedForExpert
-  QueuedForExpert : entry / addToAuthorizedQueue()
-  QueuedForExpert --> UnderReview : expertOpensCase()
-  UnderReview --> ExpertResponded : submitObservation()
-  UnderReview --> ClarificationRequested : requestClearerImage()
-  ExpertResponded --> [*]
-  ClarificationRequested --> [*]
+  [*] --> Requested
+  Requested : entry / visible in GET /api/expert/queue (ownerAlias)
+  Requested --> ExpertResponded : submit_expert_response(kind="response")\n/ status = "reviewed", append ExpertReview
+  Requested --> AnotherPhotoRequested : submit_expert_response(kind="another_photo")\n/ status = "another_photo_requested", append ExpertReview
+  AnotherPhotoRequested --> Requested : replaceCasePhoto() [POST /api/cases/{id}/photos]\n/ re-run screening + append "photo_replaced"
+  ExpertResponded --> Requested : requestExpertReview(consent=true)\n/ optional follow-up review request
 }
 
-ExpertReviewProcess --> Deleted : deleteCase() / withdrawRequest()
-ExpertReviewProcess --> Completed : ownerReviewsFeedback()
+ExpertReviewProcess --> Deleted : deleteCase() [DELETE /api/cases/{id}]
 
-Deleted : entry / revokeAccessAndSchedulePurge()
+Deleted : entry / is_deleted=true, is_shared_with_expert=false,\nqueue photo to MediaPurgeQueue (24h)
 Deleted --> [*]
-Completed --> [*]
 
 @enduml

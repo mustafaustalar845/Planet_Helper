@@ -6,73 +6,70 @@ skinparam responseMessageBelowArrow true
 
 actor ":PlantOwner" as Owner
 participant ":WebFrontend" as UI
-participant ":WeatherAlertService" as Service
-participant ":SQLiteRepository" as DB
+participant ":WeatherService" as Service
+participant ":SQLAlchemySession" as DB
 participant ":OpenWeatherMapAdapter" as Adapter
 participant ":OpenWeatherMapAPI" as OWM
 
 Owner -> UI : openOrRefreshDashboard()
 activate UI
 
-UI -> Service : GET /api/v1/advisories (Bearer JWT)
+UI -> Service : GET /api/weather/advisories?refresh=0|1 (Bearer JWT)
 activate Service
 
-Service -> DB : getOwnerCityCoordsAndOutdoorFlag(user_id)
+Service -> DB : getOwnerCityAndOutdoorPlants(owner.id)
 activate DB
-DB --> Service : city, lat, lon, hasOutdoorPlants
+DB --> Service : city_id (CITIES lat/lon), outdoor_plants[]
 deactivate DB
 
-alt [no city selected OR no active outdoor plant]
-    Service --> UI : 200 OK (status = INACTIVE)
-    UI --> Owner : showAdvisorySetupGuidance()
-else [city selected AND active outdoor plant exists]
-    Service -> DB : findSharedCityCache(city)
+alt [city_id missing or invalid]
+    Service --> UI : 200 OK (state = "no_city")
+    UI --> Owner : showCitySetupPrompt()
+else [no active outdoor plants]
+    Service --> UI : 200 OK (state = "no_outdoor")
+    UI --> Owner : showNoOutdoorNotice()
+else [city set AND active outdoor plant exists]
+    Service -> DB : query WeatherForecastCache(city_id)
     activate DB
-    DB --> Service : city_cache (or null)
+    DB --> Service : cache (or None)
     deactivate DB
 
-    alt [valid cache hit (now < expires_at)]
-        Service -> Service : evaluateCached24hThresholds(<= 0.0 C FROST, >= 35.0 C HEAT)
-        Service -> DB : saveOrGetAlerts(user_id, weather_alerts[])
-        activate DB
-        DB --> Service : alerts[]
-        deactivate DB
-        Service --> UI : 200 OK (advisories, source = "Cache (OpenWeatherMap)")
-        UI --> Owner : displayAdvisoryCards()
-    else [cache miss OR TTL expired]
-        Service -> Adapter : fetch24hForecast(lat, lon) [3s timeout + cooldown]
+    alt [refresh == 0 AND cache != None AND (now - fetched_at) <= 1h]
+        Service -> Service : fromCache = true (zero external API calls)
+    else [refresh == 1 OR cache is None OR (now - fetched_at) > 1h]
+        Service -> Adapter : fetch_forecast(lat, lon) [timeout = 3.0s]
         activate Adapter
         Adapter -> OWM : GET /data/2.5/forecast?lat={lat}&lon={lon}&units=metric
         activate OWM
-        OWM --> Adapter : responseOrError
+        OWM --> Adapter : ForecastSample[] or Timeout/Error
         deactivate OWM
-        Adapter --> Service : forecastResult (or null)
+        Adapter --> Service : samples[] or WeatherProviderError
         deactivate Adapter
 
-        alt [200 OK — fresh forecast received]
-            Service -> DB : upsertCityForecastCache(city, samples, expires_at)
+        alt [fetch succeeded]
+            Service -> DB : upsert WeatherForecastCache(city_id, samples_json, expires_at = now + 3h)
             activate DB
-            DB --> Service : cache_id
+            DB --> Service : saved cache
             deactivate DB
-
-            Service -> Service : evaluate24hThresholds(<= 0.0 C FROST, >= 35.0 C HEAT)
-            Service -> DB : saveAlerts(user_id, cache_id, weather_alerts[])
-            activate DB
-            DB --> Service : alerts[]
-            deactivate DB
-
-            Service --> UI : 200 OK (advisories, forecast_time, source = "OpenWeatherMap")
-            UI --> Owner : displayAdvisoryCards()
-        else [provider error OR cooldown active]
-            alt [stale city cache exists]
-                Service -> Service : evaluateStale24hSamples()
-                Service --> UI : 200 OK (advisories, cached_at, stale = true)
-                UI --> Owner : displayStaleAdvisoryWithNotice()
-            else [no cache exists]
-                Service --> UI : 200 OK (status = UNAVAILABLE)
-                UI --> Owner : displayUnavailableNotice()
-            end
+        else [WeatherProviderError: timeout | provider_error]
+            Service -> Service : keep existing cache if present (fromCache = true)
         end
+    end
+
+    Service -> Service : _evaluate_samples(samples, fetched_ms, now_ms) [NFR-03]
+    alt [fetched_at <= 3h AND 24h samples complete (gap <= 3h)]
+        Service -> Service : detect frost (<= 0.0 C) and heat (>= 35.0 C)
+        opt [advisories detected]
+            Service -> DB : insert WeatherAlert rows
+            activate DB
+            DB --> Service : committed
+            deactivate DB
+        end
+        Service --> UI : 200 OK (state = "ok", advisories[], affectedPlants[], samples[])
+        UI --> Owner : displayAdvisoryCards()
+    else [missing OR age > 3h ("stale") OR 24h coverage gap ("gap")]
+        Service --> UI : 200 OK (state = "unavailable", reason, providerProblem, advisories = [])
+        UI --> Owner : showUnavailableNoticeNoCard()
     end
 end
 deactivate Service

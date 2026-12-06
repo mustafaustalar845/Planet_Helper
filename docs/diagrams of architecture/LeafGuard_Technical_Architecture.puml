@@ -1,39 +1,40 @@
 @startuml LeafGuard_Technical_Architecture
-title LeafGuard — 4-Layer Technical Architecture Diagram (Section 5.8.1)
+title LeafGuard — 4-Layer Technical Architecture Diagram (Aligned — Section 5.8.1)
 top to bottom direction
 skinparam componentStyle rectangle
 skinparam shadowing false
 
 package "Layer 1: Presentation Layer (leafguard_frontend — Port 5173)" #E8F5E9 {
-  [WebFrontend (React 18 + Vite + Tailwind CSS)] as ReactSPA
+  [WebFrontend (React 18 + Vite 5 + Tailwind CSS 4)] as ReactSPA
+  [API Adapter (httpApi vs mockApi via VITE_USE_MOCK)] as UIAdapter
   [Role Views: Plant Owner / Provisioned Expert] as Dashboards
 }
 
 package "Layer 2: API, Auth & Validation Layer (leafguard_backend — Port 8000)" #E3F2FD {
-  [BackendAPI (FastAPI REST + OpenAPI/Swagger)] as FastAPIRouter
-  [JWT Auth, RBAC & Ownership Guard (NFR-01)] as SecurityMW
-  [Pydantic Validator & EXIF Stripper (FR-07 / NFR-05)] as Validator
+  [BackendAPI (FastAPI /api/* + Swagger /docs)] as FastAPIRouter
+  [JWT Auth, UserSession (jti), Lockout & RBAC (NFR-01)] as SecurityMW
+  [Pydantic Schemas & Pillow EXIF/GPS Stripper (FR-07 / NFR-05)] as Validator
 }
 
-package "Layer 3: Application Logic & ML Screening Layer (Python 3.11)" #FFF8E1 {
-  [AuthService] as AuthSvc
-  [PlantCareService\n(Inventory & Static Species Cache)] as PlantSvc
-  [WeatherAlertService\n(Cache-First + Shared City TTL)] as WeatherSvc
-  [PhotoCaseService\n(Private Cases & Share Control)] as CaseSvc
-  [DiseaseDetection\n(D1–D6 Screening / ml_model.pkl)] as MLSvc
-  [ExpertReviewService\n(Authorized Queue)] as ExpertSvc
-  [SeedlingSwapService\n(Non-Commercial Exchange)] as SwapSvc
-  [External API Adapters\n(Perenual / OWM + Cooldown Guard)] as Adapters
+package "Layer 3: Application Logic & Screening Layer (Python 3.11)" #FFF8E1 {
+  [AuthService\n(scrypt, Lockout, Sessions)] as AuthSvc
+  [PlantService\n(Plants, CareEvents, Seeded Species)] as PlantSvc
+  [WeatherService\n(1h Refresh, 3h Max Age, 24h Check)] as WeatherSvc
+  [CaseService\n(Private Cases, Idempotency, 24h Purge)] as CaseSvc
+  [MLScreening\n(D1–D6 Gate + NullScreeningStrategy)] as MLSvc
+  [ExpertService\n(Aliased Queue & Multi-Round Review)] as ExpertSvc
+  [SwapService\n(City-Only Non-Commercial Exchange)] as SwapSvc
+  [OpenWeatherMapAdapter\n(IWeatherProvider, 3s Timeout)] as Adapters
 }
 
 package "Layer 4: Data & External Integration Layer" #F3E5F5 {
-  database "SQLite Relational DB\n(leafguard.db — 10 Tables)" as SQLiteDB
-  folder "Private Leaf Media Store\n(EXIF-Stripped, No Public URL)" as MediaStore
+  database "SQLite Relational DB\n(leafguard.db — 17 ORM Tables)" as SQLiteDB
+  folder "Private Media Store\n(MEDIA_STORE_DIR + MediaPurgeQueue)" as MediaStore
   cloud "OpenWeatherMap API\n(HTTPS :443)" as OWMCloud
-  cloud "Open Plant API (Perenual)\n(HTTPS :443)" as PlantCloud
 }
 
-ReactSPA --> FastAPIRouter : "HTTPS / REST & Multipart\n(Bearer JWT)"
+ReactSPA --> UIAdapter
+UIAdapter --> FastAPIRouter : "HTTP(S) /api/* REST & Multipart\n(Bearer JWT + Idempotency-Key)"
 FastAPIRouter --> SecurityMW
 SecurityMW --> Validator
 
@@ -47,16 +48,16 @@ Validator --> SwapSvc
 CaseSvc --> MLSvc : "D1–D6 screening"
 
 AuthSvc --> SQLiteDB
-PlantSvc --> SQLiteDB : "Static species cache"
-WeatherSvc --> SQLiteDB : "Shared city cache (TTL)"
+PlantSvc --> SQLiteDB : "Seeded species_metadata"
+WeatherSvc --> SQLiteDB : "Shared city forecast cache"
 CaseSvc --> SQLiteDB
-CaseSvc --> MediaStore : "Private write / purge"
+CaseSvc --> MediaStore : "Private JPEG write / 24h purge"
+PlantSvc --> MediaStore : "Private plant photo"
+SwapSvc --> MediaStore : "Optional listing photo"
 ExpertSvc --> SQLiteDB
 SwapSvc --> SQLiteDB
 
-PlantSvc --> Adapters : "On cache miss"
-WeatherSvc --> Adapters : "On TTL expiry"
+WeatherSvc --> Adapters : "Cache miss / >1h / refresh=1"
 Adapters --> OWMCloud : "HTTPS (:443, 3s timeout)"
-Adapters --> PlantCloud : "HTTPS (:443)"
 
 @enduml
