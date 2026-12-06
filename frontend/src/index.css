@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+/* Dark mode is opt-in through the "dark" class on <html> (light is the default). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  /* Vivid green (primary) */
+  --color-leaf-50: #effef4;
+  --color-leaf-100: #d7fbe5;
+  --color-leaf-200: #b0f4cb;
+  --color-leaf-300: #77e8a6;
+  --color-leaf-400: #3dd47c;
+  --color-leaf-500: #17bb5f;
+  --color-leaf-600: #0c9a4b;
+  --color-leaf-700: #0d7a3e;
+  --color-leaf-800: #106035;
+  --color-leaf-900: #0f4f2d;
+  --color-leaf-950: #032c16;
+
+  /* Coral accent */
+  --color-coral-50: #fff4f1;
+  --color-coral-100: #ffe4dd;
+  --color-coral-200: #ffcdc0;
+  --color-coral-300: #ffa792;
+  --color-coral-400: #ff7a5c;
+  --color-coral-500: #f85a37;
+  --color-coral-600: #e53e1b;
+  --color-coral-700: #c02f12;
+  --color-coral-800: #9e2a14;
+  --color-coral-900: #832817;
+  --color-coral-950: #470f06;
+
+  /* Sun yellow accent */
+  --color-sun-50: #fffbea;
+  --color-sun-100: #fff3c4;
+  --color-sun-200: #ffe685;
+  --color-sun-300: #ffd546;
+  --color-sun-400: #ffc21b;
+  --color-sun-500: #f9a002;
+
+  /* Off-white background */
+  --color-paper: #fbf8f1;
+
+  --shadow-soft: 0 1px 2px rgb(20 30 20 / 0.04), 0 10px 30px -14px rgb(20 40 25 / 0.16);
+
+  --animate-fade: fade 0.2s ease-out both;
+  --animate-rise: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.22s ease-out both;
+
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.96) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    font-feature-settings: "cv11", "ss01";
+  }
+  body {
+    @apply bg-paper text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100;
+    min-width: 320px;
+  }
+  /* Visible focus for keyboard users (3:1 against the background) */
+  :focus-visible {
+    outline: 3px solid var(--color-leaf-700);
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+  .dark :focus-visible {
+    outline-color: var(--color-leaf-300);
+  }
+  /* Page titles receive focus after navigation for screen readers; no ring needed there. */
+  [data-page-title]:focus, main[tabindex="-1"]:focus {
+    outline: none;
+  }
+  input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--color-leaf-700);
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+@layer components {
+  /* minimum 24x24 px hit area for small controls */
+  .tap {
+    min-width: 24px;
+    min-height: 24px;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, rgb(231 229 228 / 0.7) 25%, rgb(245 245 244) 37%, rgb(231 229 228 / 0.7) 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+  }
+  .dark .skeleton {
+    background: linear-gradient(90deg, rgb(41 37 36) 25%, rgb(68 64 60) 37%, rgb(41 37 36) 63%);
+    background-size: 400% 100%;
+  }
+  .page-enter {
+    animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

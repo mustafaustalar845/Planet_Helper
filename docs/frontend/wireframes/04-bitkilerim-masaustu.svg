@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<title>Bitkilerim</title>
+<rect id="Background" width="1440" height="900" fill="#fbfaf7"/>
+<g id="Sidebar">
+<rect x="0" y="0" width="272" height="900" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<line x1="272" y1="0" x2="272" y2="900" stroke="#c4c4c4"/>
+<rect x="24" y="22" width="36" height="36" rx="11" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="70" y="46" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="800" fill="#1f1f1f" text-anchor="start">LeafGuard</text>
+<rect x="30" y="102" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="117" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Ana sayfa</text>
+<rect x="16" y="138" width="240" height="44" rx="14" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<rect x="30" y="150" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="165" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="start">Bitkilerim</text>
+<rect x="30" y="198" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="213" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Sulama takvimi</text>
+<rect x="30" y="246" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="261" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Hava uyarıları</text>
+<rect x="30" y="294" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="309" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Hastalık taraması</text>
+<rect x="30" y="342" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="357" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Fide takası</text>
+<rect x="30" y="390" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="405" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Ayarlar</text>
+<line x1="16" y1="750" x2="256" y2="750" stroke="#c4c4c4"/>
+<text x="30" y="784" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#424242" text-anchor="start">EN</text>
+<rect x="70" y="770" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<rect x="176" y="762" width="80" height="36" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="216" y="785" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f1f1f" text-anchor="middle">Demo</text>
+<rect x="16" y="812" width="240" height="64" rx="16" fill="#f4f4f4" stroke="none" stroke-width="1.5"/>
+<circle cx="48" cy="844" r="18" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<text x="76" y="840" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f1f1f" text-anchor="start">Ayşe D.</text>
+<text x="76" y="858" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">Bitki sahibi</text>
+<rect x="222" y="834" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+</g>
+<text x="320" y="74" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#1f1f1f" text-anchor="start">Bitkilerim</text>
+<text x="320" y="98" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#8a8a8a" text-anchor="start">Yalnızca sana ait bitkiler. Sulaması yaklaşanlar önde.</text>
+<g id="Button / Bitki ekle">
+<rect x="1242" y="62" width="150" height="44" rx="12" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<rect x="1266.0" y="76.0" width="16" height="16" rx="4" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1326.0" y="89.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Bitki ekle</text>
+</g>
+<g id="Search and filters">
+<rect x="320" y="122" width="652" height="44" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="334" y="134" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="364" y="149" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#8a8a8a" text-anchor="start">Ad veya türe göre ara</text>
+<rect x="984" y="124" width="158.6" height="40" rx="14" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="988" y="128" width="57.6" height="32" rx="10" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="1016.8" y="149" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">Tümü</text>
+<text x="1067.0" y="149" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#424242" text-anchor="middle">İç</text>
+<text x="1113.4999999999998" y="149" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#424242" text-anchor="middle">Dış</text>
+<rect x="1150.6" y="124" width="152.8" height="40" rx="14" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="1154.6" y="128" width="65.0" height="32" rx="10" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="1187.1" y="149" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">Aktif</text>
+<text x="1259.5" y="149" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#424242" text-anchor="middle">Arşivde</text>
+</g>
+<g id="Plant cards">
+<rect x="320.0" y="186" width="346.6666666666667" height="150" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="336.0" y="202" width="56" height="56" rx="16" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<text x="406.0" y="222" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="start">Balkon fesleğeni</text>
+<text x="406.0" y="242" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">Fesleğen</text>
+<rect x="406.0" y="252" width="85.4" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="417.0" cy="264" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="425.0" y="268" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Dış mekân</text>
+<rect x="497.4" y="252" width="164.6" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="508.4" cy="264" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="516.4" y="268" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Sulama: 1 gün gecikti</text>
+<line x1="336.0" y1="308" x2="650.6666666666667" y2="308" stroke="#f4f4f4" stroke-width="2"/>
+<text x="336.0" y="326" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">2 günde bir</text>
+<rect x="571.8666666666668" y="310" width="78.8" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="582.8666666666668" cy="322" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="590.8666666666668" y="326" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Önerilen</text>
+<rect x="682.6666666666667" y="186" width="346.6666666666667" height="150" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="698.6666666666667" y="202" width="56" height="56" rx="16" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<text x="768.6666666666667" y="222" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="start">Cherry domates</text>
+<text x="768.6666666666667" y="242" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">Domates</text>
+<rect x="768.6666666666667" y="252" width="85.4" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="779.6666666666667" cy="264" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="787.6666666666667" y="268" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Dış mekân</text>
+<rect x="860.0666666666667" y="252" width="111.8" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="871.0666666666667" cy="264" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="879.0666666666667" y="268" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Sulama: bugün</text>
+<line x1="698.6666666666667" y1="308" x2="1013.3333333333335" y2="308" stroke="#f4f4f4" stroke-width="2"/>
+<text x="698.6666666666667" y="326" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">2 günde bir</text>
+<rect x="908.1333333333334" y="310" width="105.19999999999999" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="919.1333333333334" cy="322" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="927.1333333333334" y="326" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Elle girildi</text>
+<rect x="1045.3333333333335" y="186" width="346.6666666666667" height="150" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="1061.3333333333335" y="202" width="56" height="56" rx="16" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<text x="1131.3333333333335" y="222" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="start">Salon monsterası</text>
+<text x="1131.3333333333335" y="242" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">Deve tabanı</text>
+<rect x="1131.3333333333335" y="252" width="78.8" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="1142.3333333333335" cy="264" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="1150.3333333333335" y="268" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">İç mekân</text>
+<rect x="1216.1333333333334" y="252" width="151.39999999999998" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="1227.1333333333334" cy="264" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="1235.1333333333334" y="268" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Sulama: 5 gün sonra</text>
+<line x1="1061.3333333333335" y1="308" x2="1376.0000000000002" y2="308" stroke="#f4f4f4" stroke-width="2"/>
+<text x="1061.3333333333335" y="326" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">2 günde bir</text>
+<rect x="1297.2000000000003" y="310" width="78.8" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="1308.2000000000003" cy="322" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="1316.2000000000003" y="326" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Önerilen</text>
+<rect x="320.0" y="352" width="346.6666666666667" height="150" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="336.0" y="368" width="56" height="56" rx="16" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<text x="406.0" y="388" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="start">Adını bilmediğim sukulent</text>
+<text x="406.0" y="408" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">Bilinmiyor</text>
+<rect x="406.0" y="418" width="78.8" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="417.0" cy="430" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="425.0" y="434" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">İç mekân</text>
+<rect x="490.8" y="418" width="151.39999999999998" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="501.8" cy="430" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="509.8" y="434" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Sulama: 5 gün sonra</text>
+<line x1="336.0" y1="474" x2="650.6666666666667" y2="474" stroke="#f4f4f4" stroke-width="2"/>
+<text x="336.0" y="492" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">2 günde bir</text>
+<rect x="545.4666666666667" y="476" width="105.19999999999999" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="556.4666666666667" cy="488" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="564.4666666666667" y="492" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Elle girildi</text>
+</g>
+</svg>

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<title>Ana sayfa</title>
+<rect id="Background" width="1440" height="900" fill="#fbfaf7"/>
+<g id="Sidebar">
+<rect x="0" y="0" width="272" height="900" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<line x1="272" y1="0" x2="272" y2="900" stroke="#c4c4c4"/>
+<rect x="24" y="22" width="36" height="36" rx="11" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="70" y="46" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="800" fill="#1f1f1f" text-anchor="start">LeafGuard</text>
+<rect x="16" y="90" width="240" height="44" rx="14" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<rect x="30" y="102" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="117" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="start">Ana sayfa</text>
+<rect x="30" y="150" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="165" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Bitkilerim</text>
+<rect x="30" y="198" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="213" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Sulama takvimi</text>
+<rect x="30" y="246" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="261" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Hava uyarıları</text>
+<rect x="30" y="294" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="309" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Hastalık taraması</text>
+<rect x="30" y="342" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="357" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Fide takası</text>
+<rect x="30" y="390" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="62" y="405" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#424242" text-anchor="start">Ayarlar</text>
+<line x1="16" y1="750" x2="256" y2="750" stroke="#c4c4c4"/>
+<text x="30" y="784" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#424242" text-anchor="start">EN</text>
+<rect x="70" y="770" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<rect x="176" y="762" width="80" height="36" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="216" y="785" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f1f1f" text-anchor="middle">Demo</text>
+<rect x="16" y="812" width="240" height="64" rx="16" fill="#f4f4f4" stroke="none" stroke-width="1.5"/>
+<circle cx="48" cy="844" r="18" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<text x="76" y="840" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f1f1f" text-anchor="start">Ayşe D.</text>
+<text x="76" y="858" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">Bitki sahibi</text>
+<rect x="222" y="834" width="20" height="20" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+</g>
+<text x="320" y="74" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#1f1f1f" text-anchor="start">Merhaba, Ayşe D.</text>
+<text x="320" y="98" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#8a8a8a" text-anchor="start">5 Aralık Cumartesi</text>
+<g id="Quick actions">
+<rect x="320.0" y="122" width="259.0" height="80" rx="22" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<rect x="336.0" y="136" width="22" height="22" rx="6" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<text x="336.0" y="186" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="start">Bitki ekle</text>
+<rect x="591.0" y="122" width="259.0" height="80" rx="22" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="607.0" y="136" width="22" height="22" rx="6" fill="none" stroke="#424242" stroke-width="1.5"/>
+<text x="607.0" y="186" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f1f1f" text-anchor="start">Yaprak tara</text>
+<rect x="862.0" y="122" width="259.0" height="80" rx="22" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="878.0" y="136" width="22" height="22" rx="6" fill="none" stroke="#424242" stroke-width="1.5"/>
+<text x="878.0" y="186" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f1f1f" text-anchor="start">Takvim</text>
+<rect x="1133.0" y="122" width="259.0" height="80" rx="22" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="1149.0" y="136" width="22" height="22" rx="6" fill="none" stroke="#424242" stroke-width="1.5"/>
+<text x="1149.0" y="186" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f1f1f" text-anchor="start">Hava uyarıları</text>
+</g>
+<g id="Due today and overdue">
+<rect x="320" y="226" width="631.1999999999999" height="288" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="338" y="258" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f1f1f" text-anchor="start">Bugün ve geciken işler</text>
+<text x="933.1999999999999" y="258" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="end">4 aktif bitki</text>
+<rect x="338" y="286" width="48" height="48" rx="14" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<text x="398" y="302" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="start">Balkon fesleğeni</text>
+<rect x="398" y="310" width="164.6" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="409" cy="322" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="417" y="326" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Sulama: 1 gün gecikti</text>
+<rect x="568.6" y="310" width="85.4" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="579.6" cy="322" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="587.6" y="326" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Dış mekân</text>
+<g id="Button / Suladım">
+<rect x="811.1999999999999" y="292" width="122" height="36" rx="12" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<rect x="832.5999999999999" y="302.0" width="16" height="16" rx="4" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<text x="881.1999999999999" y="315.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Suladım</text>
+</g>
+<line x1="338" y1="348" x2="933.1999999999999" y2="348" stroke="#f4f4f4" stroke-width="2"/>
+<rect x="338" y="362" width="48" height="48" rx="14" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<text x="398" y="378" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="start">Cherry domates</text>
+<rect x="398" y="386" width="158.0" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="409" cy="398" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="417" y="402" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Gübre: 1 gün gecikti</text>
+<rect x="562.0" y="386" width="85.4" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="573.0" cy="398" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="581.0" y="402" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Dış mekân</text>
+<g id="Button / Gübreledim">
+<rect x="811.1999999999999" y="368" width="122" height="36" rx="12" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<rect x="821.1999999999999" y="378.0" width="16" height="16" rx="4" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<text x="881.1999999999999" y="391.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Gübreledim</text>
+</g>
+<line x1="338" y1="424" x2="933.1999999999999" y2="424" stroke="#f4f4f4" stroke-width="2"/>
+<rect x="338" y="438" width="48" height="48" rx="14" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<text x="398" y="454" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="start">Cherry domates</text>
+<rect x="398" y="462" width="111.8" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="409" cy="474" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="417" y="478" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Sulama: bugün</text>
+<rect x="515.8" y="462" width="85.4" height="24" rx="12" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1"/>
+<circle cx="526.8" cy="474" r="4" fill="#8a8a8a" stroke="none" stroke-width="1.5"/>
+<text x="534.8" y="478" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f1f1f" text-anchor="start">Dış mekân</text>
+<g id="Button / Suladım">
+<rect x="811.1999999999999" y="444" width="122" height="36" rx="12" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="1.5"/>
+<rect x="832.5999999999999" y="454.0" width="16" height="16" rx="4" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<text x="881.1999999999999" y="467.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Suladım</text>
+</g>
+</g>
+<g id="Weather advisories">
+<rect x="975.1999999999999" y="226" width="416.80000000000007" height="250" rx="20" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<text x="993.1999999999999" y="258" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f1f1f" text-anchor="start">Don ve sıcak uyarıları</text>
+<text x="993.1999999999999" y="278" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a8a8a" text-anchor="start">İstanbul · sonraki 24 saat</text>
+<g id="Button / Yenile">
+<rect x="1282.0" y="242" width="92" height="36" rx="12" fill="#ffffff" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="1292.2" y="252.0" width="16" height="16" rx="4" fill="none" stroke="#1f1f1f" stroke-width="1.5"/>
+<text x="1337.0" y="265.0" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f1f1f" text-anchor="middle">Yenile</text>
+</g>
+<rect x="993.1999999999999" y="298" width="380.80000000000007" height="110" rx="16" fill="#f4f4f4" stroke="#c4c4c4" stroke-width="1.5"/>
+<rect x="1007.1999999999999" y="314" width="26" height="26" rx="5" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="1045.1999999999998" y="330" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f1f1f" text-anchor="start">Don uyarısı</text>
+<rect x="1045.1999999999998" y="342" width="306.80000000000007" height="7" rx="3" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<rect x="1045.1999999999998" y="356" width="306.80000000000007" height="7" rx="3" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<rect x="1045.1999999999998" y="370" width="184.08000000000004" height="7" rx="3" fill="#e3e3e3" stroke="none" stroke-width="1.5"/>
+<text x="993.1999999999999" y="432" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start">Kaynak: OpenWeather · tahmin zamanı</text>
+<text x="993.1999999999999" y="452" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#424242" text-anchor="start">Weather data provided by OpenWeather</text>
+</g>
+</svg>

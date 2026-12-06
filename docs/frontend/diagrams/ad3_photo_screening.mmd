@@ -1,0 +1,52 @@
+%% UML Activity Diagram 3 - Photo intake, screening decision table and expert review (FR-07..FR-11)
+flowchart TD
+  subgraph OW[Plant owner]
+    S(( )):::start --> A[Choose an active plant]
+    A --> B[Read upload notice and confirm]
+    B --> C[Choose JPEG/PNG from gallery]
+    R1[See status and outcome]
+    R2[Upload replacement photo]
+    R3[Share with expert: explicit consent + optional note]
+    R4[See expert response, dated and separate from automated result]
+  end
+  subgraph CL[Browser]
+    D{Real JPEG/PNG, at most 5 MiB, decodable?}
+    E[Re-encode via canvas - EXIF and GPS removed]
+    F[Create submission key and upload with progress]
+    D1[D1 reject: no case]
+  end
+  subgraph SV[Backend]
+    G[Store sanitised copy privately under its own case ID - one case per key]
+    H{D2 image usable?}
+    I{D3 species supported?}
+    J{D4 model ready?}
+    K{D5 result adequate?}
+    L[D6 provisional result with model version, no probability]
+    M[Single active request in expert queue]
+    H1[Retake, case kept]
+    I1[Unsupported species]
+    J1[Screening unavailable - no fabricated label]
+    K1[Inconclusive]
+  end
+  subgraph EX[Provisioned expert]
+    N[Open shared case only]
+    O{Enough information?}
+    P[Submit response once]
+    Q[Request another photo]
+  end
+  C --> D
+  D -- No --> D1 --> C
+  D -- Yes --> E --> F --> G --> H
+  H -- No --> H1 --> R1
+  H -- Yes --> I
+  I -- No --> I1 --> R1
+  I -- Yes --> J
+  J -- No --> J1 --> R1
+  J -- Yes --> K
+  K -- No --> K1 --> R1
+  K -- Yes --> L --> R1
+  R1 --> R3 --> M --> N --> O
+  O -- Yes --> P --> R4 --> X((( ))):::stop
+  O -- No --> Q --> R2 --> F
+  classDef start fill:#111,stroke:#111,color:#111;
+  classDef stop fill:#111,stroke:#111,stroke-width:4px,color:#111;

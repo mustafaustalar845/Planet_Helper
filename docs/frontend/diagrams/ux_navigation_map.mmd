@@ -1,0 +1,20 @@
+%% UX navigation map (screen flow) - matches src/App.jsx routes
+flowchart LR
+  L[Sign in] <--> R[Register + KVKK notice]
+  L -. link .-> PV[KVKK privacy notice]
+  L --> D[Home: due list + weather]
+  D --> P[My plants] --> PF[Add / edit plant]
+  P --> PD[Plant detail: care, history, cases]
+  D --> C[Calendar] --> PD
+  D --> W[Weather alerts + city]
+  D --> NC[New scan] --> CD[Case detail]
+  D --> CL[Cases list] --> CD
+  PD --> NC
+  CD --> SH[Share with expert dialog]
+  D --> SW[Seedling swap - preview]
+  SW --> NL[New listing] --> LD[Listing detail: request / accept / close]
+  SW --> LD
+  D --> ST[Settings: language, theme, city, account]
+  D --> MN[Mobile menu]
+  L -. expert account .-> EQ[Expert queue] --> EC[Expert case: respond / ask for photo]
+  EQ --> ST
