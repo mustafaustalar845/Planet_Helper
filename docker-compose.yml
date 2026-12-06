@@ -20,5 +20,8 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
+    environment:
+      - VITE_USE_MOCK=${VITE_USE_MOCK:-false}
+      - VITE_API_URL=http://localhost:8000/api
     depends_on:
       - backend
