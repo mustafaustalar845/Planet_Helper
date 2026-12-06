@@ -1,48 +1,31 @@
-# LeafGuard — AI-Powered Plant Care & Disease Detection Platform
+# LeafGuard: plant care for home and balcony
 
-LeafGuard is a plant care web application for home and balcony plant owners. It keeps a private plant inventory with editable watering intervals and a due list, can show city-level frost and heat advisories from a weather API, and keeps a private leaf-photo case history. Photo screening by a machine learning model and expert review are separate, optional outcomes that are enabled only when a validated model and an authorized expert are available.
+LeafGuard is a web application for people who keep plants at home or on a balcony. It keeps a private plant list with watering intervals and a due list, shows frost and heat alerts for the owner's city (OpenWeather forecast), keeps a private history of leaf-photo cases, lets an expert answer a case that the owner chooses to share, and offers a non-commercial seedling swap.
 
-This project is the term project of SWE307 (Software Systems Analysis and Design), Group 14.
+**What is not finished:** photo screening by a trained machine learning model. The model was not delivered, so the server answers "screening unavailable" (decision rule D4) instead of inventing a result. The place where a model would be plugged in exists (`backend/app/integrations/ml_screening.py`), but there is no model in this repository.
 
-## Core Features
-- **Authentication & Role Management:** Plant-owner registration and login. The expert role is provisioned, not self-registered.
-- **Plant Inventory & Watering Schedules:** Track personal plants with an editable watering interval and a due/overdue list.
-- **Weather-Based Alerts:** Optional city preference and in-app frost/heat advisories (OpenWeatherMap).
-- **Leaf Photo Cases & Expert Review:** Private photo intake and history. Model screening and expert feedback are shown separately.
-- **Community Seedling Swap (later):** Non-commercial seedling exchange. No monetary transactions.
+Term project of SWE307 (Software Systems Analysis and Design), Group 14.
 
-The full requirement list (FR-01 to FR-12, NFR-01 to NFR-08) is in [docs/requirements.md](docs/requirements.md).
+## Features
+- **Accounts and roles:** owner sign-up and login; the expert account is created by the team (seed data), not through sign-up.
+- **Plants and watering:** plant list, editable watering interval, due and overdue list, care history, species list.
+- **Weather alerts:** optional city; frost (0 °C or lower) and heat (35 °C or higher) alerts from the next 24 hours of forecast. If the weather service is slow or down, the app says "forecast unavailable" and does not invent an alert.
+- **Leaf photo cases:** private upload, six screening rules (D1 to D6), delete with purge, optional expert review with the owner's consent.
+- **Seedling swap:** listings, swap requests, accept or decline; no payments. The backend API also has messages, reports and blocks, but the screens do not use them (removed from the frontend as outside FR-01 to FR-12).
+- Turkish and English interface, light and dark theme, works on phone screens.
 
-## Tech Stack
+Requirements (FR-01 to FR-12, NFR-01 to NFR-08): [docs/requirements.md](docs/requirements.md). Architecture notes: [docs/architecture.md](docs/architecture.md).
+
+## Tech stack
 | Layer | Technology |
 |---|---|
-| Frontend | React 18 + Vite 5 (Tailwind CSS planned) |
-| Backend | Python 3.11 + FastAPI + SQLAlchemy |
+| Frontend | React 18, Vite 5, Tailwind CSS 4 |
+| Backend | Python 3.11, FastAPI, SQLAlchemy 2, Pillow, PyJWT |
 | Database | SQLite |
-| ML module | Python (planned) |
-| Containers | Docker + Docker Compose |
+| Packaging | Docker Compose |
+| ML module | Not implemented (placeholder only) |
 
-## Quick Start (Docker)
-Requirements: [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and **running**.
-
-```bash
-git clone https://github.com/mustafaustalar845/Planet_Helper.git
-cd Planet_Helper
-docker compose up --build
-```
-
-The first start takes a few minutes because the images are built and `npm install` runs inside the frontend container.
-
-| Service | URL |
-|---|---|
-| Frontend | http://localhost:5173 |
-| Backend API | http://localhost:8000 |
-| API docs (Swagger) | http://localhost:8000/docs |
-| Health check | http://localhost:8000/health |
-
-Stop the application with `Ctrl+C`, or run `docker compose down` from another terminal.
-
-## Run Without Docker (alternative)
+## Run without Docker (checked by the team)
 Backend (Python 3.11 or newer):
 
 ```bash
@@ -50,6 +33,7 @@ cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env        # optional: set JWT_SECRET_KEY and OPENWEATHER_API_KEY
 uvicorn main:app --reload --port 8000
 ```
 
@@ -61,38 +45,49 @@ npm install
 npm run dev
 ```
 
+Open http://localhost:5173. Without a `frontend/.env` file the app runs in **demo mode**: an in-browser demo backend with sample data, a "Demo" strip and a Demo panel for switching weather and model states. To talk to the real backend, create `frontend/.env` with `VITE_USE_MOCK=false` and `VITE_API_URL=http://localhost:8000/api` (template: `frontend/.env.example`).
+
+Demo accounts: owner `demo1@leafguard.test`, expert `uzman@leafguard.test`. The demo password is in `frontend/src/api/mock/seed.js`.
+
+## Run with Docker Compose
+Requires Docker Desktop to be running.
+
+```bash
+docker compose up --build
+```
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:8000 |
+| API docs (Swagger) | http://localhost:8000/docs |
+| Health check | http://localhost:8000/health |
+
+Note: on 6 December 2026 `docker compose up --build` was run on Windows with Docker Desktop 29.7: both containers started, `/health` answered `ok`, the frontend answered on port 5173 and an API check (sign-in, plants, watering, weather, photo case, expert queue) passed. The Compose files and Dockerfiles were corrected in commit 8ee7d19. In Docker the frontend talks to the real backend (`VITE_USE_MOCK=false` is set in `docker-compose.yml`); a plain `npm run dev` without `frontend/.env` stays in demo mode.
+
 ## Configuration
-The backend reads `DATABASE_URL` (default in Compose: `sqlite:///./leafguard.db`). Never commit secrets. Keep API keys (for example the weather provider key) in a local `.env` file, which is listed in `.gitignore`.
+Settings come from environment variables; `backend/.env` is ignored by git, so keys never reach GitHub.
+- `JWT_SECRET_KEY`: secret that signs login tokens. If it is not set, the server creates a random one at start-up (every login ends when the server restarts). Set a fixed value for any real deployment.
+- `OPENWEATHER_API_KEY`: without it the weather card shows "forecast unavailable".
+- `DATABASE_URL`: default `sqlite:///./leafguard.db`.
+- `CORS_ORIGINS`: allowed browser origins (default: the local frontend).
 
-## Repository Structure
-- `/docs`: Requirements, architecture notes and analysis diagrams (`requirements.md`, `architecture.md`, `diagrams/leafguard-analysis.drawio`)
-- `/frontend`: Client-side web interface (React + Vite)
-- `/backend`: REST API, business logic and SQLite access (FastAPI)
-- `docker-compose.yml`: Multi-container setup for backend and frontend
+## Tests
+```bash
+cd backend && python -m pytest      # 24 tests
+cd frontend && node --test          # 21 tests
+```
 
-## Current Status
+## Repository structure
+- `backend/`: REST API (51 endpoints under `/api`), business rules in `app/services`, outside services behind adapters in `app/integrations`
+- `frontend/`: React client and the in-browser demo backend (`src/api/mock`)
+- `docs/`: requirements, architecture notes, analysis and design diagrams
+- `docker-compose.yml`: backend and frontend containers
+
+## Status
 | Area | Status |
 |---|---|
-| Analysis documents and diagrams | Done (docs/) |
-| Docker setup, backend `/` and `/health`, frontend starter page | Done |
-| FR-01 to FR-04: accounts, plants, watering, due list | In progress |
-| FR-05 to FR-07: city advisories, photo intake | Planned |
-| FR-08 to FR-12: screening, expert review, seedling swap | Conditional / later |
-
-Update this table as features are merged.
-
-## Team
-| Member | Role |
-|---|---|
-| Enes Erman | Project Manager, Value/Finance Analyst |
-| Ömer Taha Dizman | Business Analyst |
-| Mustafa Eesa Musa Alostawat | System Architect, AI Engineer |
-| Efe Berke Bilgin | Backend Developer |
-| Ekrem Ali Palavar | UX/UI Designer, Frontend Developer |
-| Adnan Burak Özbay | QA / Test Engineer, Presentation and Video Lead |
-
-## Working Rules
-- Every task is a GitHub issue with one owner.
-- Work on a branch named `feat/...`, `fix/...`, `docs/...` or `chore/...`. Do not push directly to `main`.
-- Open a pull request and get at least one review before merging.
-- A task is done when the code or text is written, reviewed, merged and reflected in the report.
+| Accounts, plants, watering, care history (FR-01 to FR-04) | Done, tested |
+| Weather alerts, photo cases, expert review, seedling swap | Done, tested (weather needs an API key) |
+| Photo screening by a trained model | Not delivered; placeholder answers "screening unavailable" |
+| Docker Compose start-up | Built and started once (6 Dec 2026); API check passed |
