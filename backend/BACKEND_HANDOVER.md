@@ -36,9 +36,9 @@
 - **Tasarım Desenleri (`LeafGuard_Class_Diagram.puml`):** `Repository` (`IDataRepository` → `SQLiteRepository`), `Adapter` (`IWeatherProvider`, `IPlantMetadataProvider`), `Strategy` (`IDiseaseClassificationStrategy`).
 
 ### Henüz Kesinleşmemiş Teknolojik Tercihler
-- `[Öneri]` **Şifre Hashleme Kütüphanesi:** `argon2-cffi` veya `passlib[bcrypt]` (şu an `backend/requirements.txt` içinde yok, eklenecek).
-- `[Öneri]` **Görsel İşleme / EXIF Temizleme Kütüphanesi:** `Pillow` (`PIL`) ile sunucuda JPEG/PNG doğrulama ve yeniden kodlama (`requirements.txt` içine eklenecek).
-- `[Açık Karar]` **ML Bağımlılıkları:** `docs/architecture.md` OpenCV / Scikit-Learn / PyTorch öngörürken `backend/requirements.txt` henüz bunları içermemektedir; 3. ekip üyesinin model teslimine göre netleşecektir.
+- `[Karar verildi]` **Şifre Hashleme:** Python standart kütüphanesindeki `hashlib.scrypt` kullanıldı (rastgele 16 baytlık tuz, ek bağımlılık yok).
+- `[Karar verildi]` **Görsel İşleme / EXIF Temizleme:** `Pillow` (`PIL`) ile sunucuda JPEG/PNG doğrulama ve yeniden kodlama; `requirements.txt` içinde mevcut.
+- `[Karar verildi]` **ML Bağımlılıkları:** Model teslim edilmedi. `requirements.txt` OpenCV / Scikit-Learn / PyTorch içermez; `docs/architecture.md` de bunları artık öngörmez. Yerine `backend/app/integrations/ml_screening.py` içindeki yer tutucu (`NullScreeningStrategy`) her zaman `D4` (tarama kullanılamıyor) döner.
 
 ---
 
@@ -157,7 +157,7 @@ Frontend sözleşmesi (`origin/feat/frontend:docs/frontend/api-contract.md`) esa
 
 ## 9. Known Issues & Open Decisions
 
-1. **`[Açık Karar]` AI Modülü Teslimi ve Skor Gösterimi:** 3. üyenin `DiseaseDetection` / `ml_model.pkl` kodu henüz repoda değildir. `requirements.txt` içine OpenCV/PyTorch eklenip eklenmeyeceği ve `D6` durumunda olasılık skoru dönülüp dönülmeyeceği (proje özeti "olasılık" derken `api-contract.md` NFR-07 gereği skorun olasılık olarak gösterilmemesini ister) 3. ve 5. üyelerle netleştirilmelidir.
+1. **`[Kapsam dışı]` AI Modülü:** Model (`DiseaseDetection` / `ml_model.pkl`) teslim edilmedi ve repoda yoktur; bu özellik kapsamda isteğe bağlıydı. Sunucu yer tutucu ile `D4` (tarama kullanılamıyor) döner. Model sonradan eklenirse `ml_screening.py` içindeki strateji değiştirilir; skorun olasılık olarak gösterilmemesi kuralı (`api-contract.md`, NFR-07) geçerlidir.
 2. **`[Açık Karar]` Hava Sağlayıcısı Seçimi (OpenWeatherMap vs Open-Meteo):** Tüm teknik dokümanlar (`README.md`, `requirements.md`, `architecture.md`, `LeafGuard_Seq_Weather_Alerts.puml`, `api-contract.md`) OpenWeatherMap belirtirken, başlangıç proje özetinde Open-Meteo geçmiştir. Adapter arayüzü (`IWeatherProvider`) ile esneklik korunacaktır; canlı anahtar seçimi ekipten beklenmektedir.
 3. **`[Açık Karar]` Şifre Sıfırlama İletimi:** `POST /api/auth/password-reset/request` için projede SMTP sunucusu tanımlı değildir; geliştirme/demo ortamında sıfırlama token'ının sunucu loguna yazdırılması veya opsiyonel SMTP yapılandırması gerekir.
 4. **Doküman Çelişkisi (Çözüldü — Frontend Sözleşmesi Esas Alındı):** `LeafGuard_Seq_Weather_Alerts.puml` bayat önbelleği `stale: true` ile dönerken, frontend kontratı (`api-contract.md`) 3 saatten eski veride `unavailable` ve boş uyarı listesi zorunlu kılar; backend frontend kontratına uyacaktır.
