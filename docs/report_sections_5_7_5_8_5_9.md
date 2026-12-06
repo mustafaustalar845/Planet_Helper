@@ -1,7 +1,7 @@
 # LeafGuard — Report Sections 5.7, 5.8, and 5.9
 
 > **Role:** System Architect / Software Design & Architecture Analysis  
-> **Project:** LeafGuard — AI-Powered Plant Care & Disease Detection Platform  
+> **Project:** LeafGuard — Plant care for home and balcony (photo screening model not delivered)  
 > **Course:** SWE307 – Software Systems Analysis and Design  
 > **Aligned Artifacts:** [README.md](../README.md), [architecture.md](./architecture.md), [api-contract.md](./frontend/api-contract.md), [BACKEND_HANDOVER.md](../backend/BACKEND_HANDOVER.md), [docker-compose.yml](../docker-compose.yml), and `usecasemodeling.png`
 
@@ -233,70 +233,40 @@ All backend endpoints are mounted under **`/api`** (`VITE_API_URL`, default `htt
 
 ---
 
-## 5.9 Alternative Approaches
+## 5.9 Alternative Architectures and Decision
 
-### 5.9.1 Candidate Architectural Alternatives
+We compared three architectures for LeafGuard. All three can deliver the core scope (FR-01 to FR-04); they differ in cost, delivery time, control over personal data, maintenance effort and fit with the team's skills.
 
-To select the optimal architecture for LeafGuard within the constraints of a 6-member team and a single-semester delivery timeline, three candidate architectural approaches were evaluated:
+### Alternative A: Single server (monolith)
+A React single-page application and one FastAPI server with a SQLite database, packaged with Docker Compose. The server also contains the weather adapter and the screening module.
+- **Pros:** simplest to build and test; one deployment unit; photos and user data stay on our own server (KVKK); cheap hosting (one small VM); the team already knows React and Python.
+- **Cons:** the whole server scales together; SQLite limits many concurrent writes; a failure in one module can affect the others.
 
-#### Alternative 1: Monolithic Server-Side Rendered (SSR) Application (Django + Django Templates + PostgreSQL + Local ML)
-All presentation, business logic, ORM persistence, and ML inference run inside a single unified Django monolith rendering HTML pages on the server.
-- **Advantages:**
-  1. Single-language stack (Python throughout), reducing context switching.
-  2. Built-in admin panel, ORM migrations, and CSRF/session authentication out of the box.
-  3. Direct access to Python ML libraries (Pillow, Scikit-Learn, PyTorch) in the same runtime.
-- **Disadvantages:**
-  1. Tight coupling between UI templates and backend logic limits parallel work between frontend and backend developers.
-  2. Less fluid interactive UX for client-side Canvas EXIF stripping, offline/demo adapter switching, and live advisory/calendar views compared to an SPA.
-  3. Monolithic scaling makes separating heavy ML inference from web page serving harder later.
+### Alternative B: Microservices
+Separate services for accounts, plants and care, weather, and photo screening, behind an API gateway, each with its own database.
+- **Pros:** each part scales and deploys on its own; faults stay isolated; the screening model can be replaced without touching other services.
+- **Cons:** much more work (several services, network calls, distributed data, more tests); higher hosting cost; operational complexity is too high for our team size and schedule.
 
-#### Alternative 2: Modular Client-Server with Embedded Python Screening (React + Vite + FastAPI + SQLite + Pluggable Local ML) — *[Selected Solution]*
-A decoupled React SPA frontend communicates via REST/JSON (`/api/*`) with a modular Python FastAPI backend that handles local Pillow EXIF stripping, `IDiseaseClassificationStrategy` `D1–D6` screening, shared city weather caching, seeded species metadata, and SQLite persistence inside Docker Compose containers.
-- **Advantages:**
-  1. Clean frontend/backend separation via [api-contract.md](./frontend/api-contract.md) and OpenAPI `/docs` allowed UI (`mockApi`) and FastAPI (`httpApi`) to be built and tested in parallel.
-  2. FastAPI shares the native Python ecosystem with Pillow and future OpenCV/Scikit-Learn/PyTorch models—no inter-service serialization overhead.
-  3. Zero-config SQLite + Docker Compose ensures rapid setup, zero cloud billing during development, and deterministic tests.
-  4. Strategy and Adapter patterns keep external weather providers, mock/HTTP clients, and future validated ML models cleanly swappable.
-- **Disadvantages:**
-  1. SQLite uses file-level write locking, which limits high-concurrency multi-worker writes at large enterprise scale.
-  2. Local ML inference shares CPU/RAM with the API process inside the backend container under heavy concurrent uploads.
+### Alternative C: Managed backend service (BaaS, for example Firebase)
+React frontend with a hosted backend service for login, database, and file storage.
+- **Pros:** fast start; login and storage are ready-made; little server administration.
+- **Cons:** user photos and data sit with a third-party provider (harder to justify under KVKK and to explain consent and deletion); vendor lock-in; cost grows with usage; the decision-table rules and expert queue would still need custom code.
 
-#### Alternative 3: Cloud-Native Microservices & Serverless Architecture (Next.js + API Gateway + AWS Lambda/ECS + Managed PostgreSQL + External Cloud Vision API)
-Splits Authentication, Plant Care, Weather Polling, Seedling Swap, and Disease Detection into independently deployed microservices using managed cloud databases and a commercial Vision AI API.
-- **Advantages:**
-  1. Independent horizontal scaling per microservice and high availability under massive concurrent user traffic.
-  2. Managed PostgreSQL handles high write concurrency cleanly; serverless functions scale to zero when idle.
-  3. Offloads ML hardware management to managed cloud AI endpoints.
-- **Disadvantages:**
-  1. High DevOps, networking, distributed debugging, and CI/CD complexity unsuitable for a single-term student project.
-  2. Recurring cloud infrastructure and per-image Vision API costs significantly reduce economic feasibility and introduce vendor lock-in.
-  3. Sending user-uploaded images to external cloud AI APIs increases KVKK cross-border data transfer compliance complexity.
+### Weighted decision matrix
+Scores are from 1 (poor) to 5 (very good). Weights add up to 100 %.
 
----
-
-### 5.9.2 Weighted Decision Matrix
-
-Each candidate architecture is evaluated against six weighted criteria (weights sum to **100% / 1.00**), scored on a **1 to 5 scale** (*1 = Poor, 2 = Fair, 3 = Good, 4 = Very Good, 5 = Excellent*).
-
-**Calculation Formula:**
-$$\text{Total Score} = \sum_{i=1}^{6} (W_i \times S_i)$$
-
-| Evaluation Criterion | Weight ($W_i$) | Alt 1: Django SSR Monolith | Alt 2: React + FastAPI + SQLite *(Selected)* | Alt 3: Cloud Microservices + Cloud AI |
+| Criterion | Weight | A: Monolith | B: Microservices | C: BaaS |
 |---|---|---|---|---|
-| **1. Development Speed & Semester Feasibility** | **0.25** (25%) | Raw: `4` → `0.25 × 4 = 1.00` | Raw: `5` → `0.25 × 5 = 1.25` | Raw: `2` → `0.25 × 2 = 0.50` |
-| **2. ML & Python Ecosystem Integration** | **0.20** (20%) | Raw: `4` → `0.20 × 4 = 0.80` | Raw: `5` → `0.20 × 5 = 1.00` | Raw: `3` → `0.20 × 3 = 0.60` |
-| **3. Team Parallelism & Separation of Concerns** | **0.15** (15%) | Raw: `2` → `0.15 × 2 = 0.30` | Raw: `5` → `0.15 × 5 = 0.75` | Raw: `4` → `0.15 × 4 = 0.60` |
-| **4. Infrastructure & Operating Cost** | **0.15** (15%) | Raw: `4` → `0.15 × 4 = 0.60` | Raw: `5` → `0.15 × 5 = 0.75` | Raw: `2` → `0.15 × 2 = 0.30` |
-| **5. Maintainability & Extensibility** | **0.15** (15%) | Raw: `3` → `0.15 × 3 = 0.45` | Raw: `4` → `0.15 × 4 = 0.60` | Raw: `4` → `0.15 × 4 = 0.60` |
-| **6. Runtime Scalability & High-Load Readiness** | **0.10** (10%) | Raw: `3` → `0.10 × 3 = 0.30` | Raw: `3` → `0.10 × 3 = 0.30` | Raw: `5` → `0.10 × 5 = 0.50` |
-| **Weighted Total Score (Max 5.00)** | **1.00 (100%)** | **3.45 / 5.00** | **4.65 / 5.00** | **3.10 / 5.00** |
-| **Rank** | — | **2nd** | **1st (Selected)** | **3rd** |
+| Cost (build and hosting) | 20 % | 5 | 2 | 4 |
+| Delivery time | 25 % | 5 | 2 | 4 |
+| Privacy and KVKK control | 25 % | 5 | 4 | 2 |
+| Maintainability | 15 % | 4 | 2 | 4 |
+| Fit with team skills | 15 % | 5 | 2 | 3 |
+| **Weighted score** | 100 % | **4.85** | **2.50** | **3.35** |
 
-**Step-by-Step Verification:**
-- **Alternative 1:** $1.00 + 0.80 + 0.30 + 0.60 + 0.45 + 0.30 = \mathbf{3.45}$
-- **Alternative 2:** $1.25 + 1.00 + 0.75 + 0.75 + 0.60 + 0.30 = \mathbf{4.65}$
-- **Alternative 3:** $0.50 + 0.60 + 0.60 + 0.30 + 0.60 + 0.50 = \mathbf{3.10}$
+Calculation (A): 5×0.20 + 5×0.25 + 5×0.25 + 4×0.15 + 5×0.15 = 1.00 + 1.25 + 1.25 + 0.60 + 0.75 = 4.85. (B): 0.40 + 0.50 + 1.00 + 0.30 + 0.30 = 2.50. (C): 0.80 + 1.00 + 0.50 + 0.60 + 0.45 = 3.35.
 
-### 5.9.3 Final Architectural Decision & Rationale
+### Decision
+We chose **Alternative A, the single server**. It has the highest score, is the only option that fits the delivery time of the project, and keeps photos and personal data on our own server, which supports the KVKK requirements (private storage, explicit consent for sharing, deletion). The main risk is scale: SQLite and one server are enough for the expected load of the first release. If the user base grows, the weather and screening modules are already separate adapters and can be moved into their own services (Alternative B) later without changing the interface.
 
-**Alternative 2 (React + Vite + FastAPI + SQLite + Embedded Python Screening)** is selected with the highest weighted score (**4.65 / 5.00**). It maximizes semester feasibility, native Python image/ML integration, team parallelism (`mockApi` vs. `httpApi`), and zero-cost Docker execution. By preserving clean **Strategy**, **Adapter**, and **Service/ORM** boundaries inside FastAPI, LeafGuard keeps a low-friction upgrade path: SQLite can be swapped for PostgreSQL via `DATABASE_URL`, `NullScreeningStrategy` can be replaced by an `NFR-07`-validated classifier, and ML inference can be extracted into a dedicated service without rewriting frontend or business logic.
+Note: the scores are the team's judgement, not measured values. Changing a weight (for example giving cost 30 % and privacy 15 %) does not change the ranking, because A stays first (A 4.85, C 3.55, B 2.30 in that case).
