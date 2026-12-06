@@ -1,6 +1,6 @@
 # LeafGuard — frontend
 
-React 18 + Vite 5 + Tailwind CSS 4. Demo data is used by default (localStorage), so the frontend runs without a backend.
+React 18 + Vite 5 + Tailwind CSS 4. With `npm run dev` and no `.env` file, demo data is used (localStorage), so the frontend runs without a backend. With Docker Compose the frontend talks to the real backend.
 Every data call goes through `src/api`, so connecting to the real backend means changing one setting.
 
 ## Running with Docker (Windows / Docker Desktop)
@@ -27,14 +27,7 @@ docker compose run --rm frontend npm run build         # production build check
 
 ### Connecting to the real backend
 
-Create `frontend/.env` (template: `.env.example`):
-
-```
-VITE_USE_MOCK=false
-VITE_API_URL=http://localhost:8000/api
-```
-
-Then run `docker compose up -d --build -V`. The endpoints are listed in `docs/frontend/api-contract.md`. At the moment the backend only serves `/` and `/health`, so real mode will not work until those endpoints are written.
+`docker-compose.yml` already sets `VITE_USE_MOCK=false` and `VITE_API_URL=http://localhost:8000/api`, so after `docker compose up -d --build -V` the app uses the real backend (demo accounts below are seeded in its database). To run without Docker, create `frontend/.env` (template: `.env.example`) with the same two values. For demo mode inside Docker, set `VITE_USE_MOCK=true` in the shell before starting. The endpoints are listed in `docs/frontend/api-contract.md`.
 
 ## Demo accounts
 
@@ -72,7 +65,7 @@ The **Demo** button (in the header and on the sign-in page) opens a panel where 
 
 ## What is simulated (needs the backend)
 
-- Password hashing (the mock uses SHA-256; the backend must use Argon2 or bcrypt), sessions, the login attempt counter
+- Password hashing (the mock uses SHA-256; the real backend uses scrypt), sessions, the login attempt counter
 - Weather provider and cache (OpenWeather is called by the backend; the frontend holds no key)
 - Screening model (default **unavailable**; test mode produces labelled simulated results)
 - Photo storage and 24-hour purge (demo uses localStorage plus a simulated clock)
