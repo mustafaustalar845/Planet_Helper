@@ -111,7 +111,8 @@ def test_root_and_health_endpoints(test_db):
 
         r_health = client.get("/health")
         assert r_health.status_code == 200
-        assert r_health.json()["status"] == "ok"
+        assert r_health.json() == {"status": "ok"}
+        assert "database_url" not in r_health.json()
     finally:
         app.dependency_overrides.clear()
 

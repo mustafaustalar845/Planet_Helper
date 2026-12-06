@@ -61,7 +61,4 @@ def root():
 @app.get("/health")
 def health_check(db: Session = Depends(get_db)):
     db.execute(text("SELECT 1"))
-    return {
-        "status": "ok",
-        "database_url": settings.database_url,
-    }
+    return {"status": "ok"}
