@@ -50,7 +50,7 @@ SwapRequest = { id, listingId, requesterId, status: "pending"|"accepted"|"declin
 
 | Method | Path | Request | Success | Rules |
 |---|---|---|---|---|
-| POST | `/auth/register` | `{ email, password, kvkkAck: true }` | `200 { token, user: User }` | Role is **always `owner`**; any role field must be ignored. Password: 15–128 characters with no composition rules; store an adaptive hash (Argon2 or bcrypt, NFR-02). Duplicate e-mail → `409 registration_failed`. |
+| POST | `/auth/register` | `{ email, password, kvkkAck: true }` | `200 { token, user: User }` | Role is **always `owner`**; any role field must be ignored. Password: 15–128 characters with no composition rules; store an adaptive hash (the backend uses `hashlib.scrypt`, NFR-02). Duplicate e-mail → `409 registration_failed`. |
 | POST | `/auth/login` | `{ email, password }` | `200 { token, user: User }` | A wrong e-mail **or** password → `401 invalid_credentials` (one message for both). After 5 failures → `429 too_many_attempts` with `Retry-After`. |
 | POST | `/auth/logout` | – | `204` | Ends the current session. |
 | GET | `/auth/me` | – | `200 User` | |
