@@ -29,7 +29,7 @@ Report material that can be checked against the repository. The full report text
 
 **Manual UI tests:** these steps are in `frontend/README.md` → "Test steps (manual)". Record their results here when you run them. No browser test script is in the repository.
 
-**Needs the backend (not yet runnable):** real-mode flows (`VITE_USE_MOCK=false`), server-side authorization (NFR-01), password hashing and HTTPS (NFR-02), p95 response time (NFR-04), server-side photo re-encoding and purge (NFR-05), model evaluation (NFR-07), persistence across restarts (NFR-08).
+**Needs the backend (real mode now runs; see the QA section for what was checked):** real-mode flows (`VITE_USE_MOCK=false`), server-side authorization (NFR-01), password hashing and HTTPS (NFR-02), p95 response time (NFR-04), server-side photo re-encoding and purge (NFR-05), model evaluation (NFR-07), persistence across restarts (NFR-08).
 
 ## Screenshots
 
