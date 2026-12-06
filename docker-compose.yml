@@ -8,6 +8,9 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app
+    env_file:
+      - path: ./backend/.env
+        required: false
     environment:
       - DATABASE_URL=sqlite:///./leafguard.db
 
